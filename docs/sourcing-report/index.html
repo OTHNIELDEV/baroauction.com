@@ -1,0 +1,273 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>바로옥션 발굴 원천 확장 보고서</title>
+<meta name="claude:search" content="부동산 물건 발굴 원천(경매·공매 외)을 전수 조사한 보고서. 현재 원천 진단, 새로 붙일 원천 12곳의 접근 방법과 우선순위 지도, 원천을 찾는 방법론과 단계별 로드맵을 담았다. 흰 바탕에 파란 강조색의 리서치 리포트 형식.">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/pretendard@1.3.9/dist/web/static/pretendard.min.css">
+<style>
+/* VOICE work — 사내 의사결정용 리서치 리포트, 결론 먼저
+   IDEA 증권사 리서치 노트: 결론 박스 → 우선순위 지도 → 근거 표
+   PICTURE 원천 12곳을 「구현 난이도 × 차별화 가치」 위에 찍은 우선순위 지도
+   COLOUR 흰 바탕, 잉크 남색, 바로옥션 블루(주), 공매 오렌지(강조), 옅은 블루 면
+   TYPE Pretendard 하나, 굵기로 위계
+   LAYOUT 첫 화면: 제목·결론(좌) + 지도(우) / 폰: 제목 → 지도 → 결론 */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0b1020);--ink:light-dark(#0f1629,#e8edf8);--sub:light-dark(#4a556d,#a9b3c9);--line:light-dark(#dfe5f0,#26304a);--blue:light-dark(#1d5cf0,#7aa2ff);--pale:light-dark(#eef3ff,#131c36);--org:light-dark(#e2670c,#ff9a4d);--grn:light-dark(#127a4a,#55d39a);--red:light-dark(#c8261b,#ff7a70)}
+:root[data-theme=light]{color-scheme:light}
+:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 Pretendard,"Apple SD Gothic Neo","Malgun Gothic",system-ui,sans-serif;overflow-x:clip;word-break:keep-all}
+a{color:var(--blue)}
+.band{padding:clamp(28px,4vw,56px) max(5vw,16px)}
+.wrap{max-width:1240px;margin:0 auto}
+.top{background:var(--pale);border-bottom:1px solid var(--line)}
+h1{font-size:clamp(30px,4.2vw,46px);line-height:1.12;letter-spacing:-.02em;margin:0 0 14px;text-wrap:balance}
+h2{font-size:26px;line-height:1.25;letter-spacing:-.01em;margin:0 0 14px;text-wrap:balance}
+h3{font-size:18px;margin:22px 0 8px}
+p{margin:0 0 12px;max-width:70ch}
+.meta{color:var(--sub);font-size:14px;margin-bottom:18px}
+.hero{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);gap:clamp(20px,3vw,40px);align-items:start}
+.verdict{background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:18px 20px;margin-top:6px}
+.verdict li{margin:6px 0}
+.verdict ul{margin:0;padding-left:20px}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(7em,1fr));gap:10px;margin:18px 0 0}
+.kpi{border-top:3px solid var(--ink);padding-top:8px}
+.kpi b{display:block;font-size:clamp(24px,3vw,32px);line-height:1.1;font-variant-numeric:tabular-nums}
+.kpi span{font-size:13px;color:var(--sub)}
+.kpi.warn{border-color:var(--red)}
+.kpi.warn b{color:var(--red)}
+.mapbox{background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:14px 14px 8px}
+.mapbox h2{font-size:18px;margin:2px 4px 6px}
+.fig{position:relative;min-height:380px}
+.fig>svg{position:absolute;inset:0;width:100%;height:100%}
+svg text{paint-order:stroke;stroke:var(--bg);stroke-width:4px;fill:var(--sub);font-size:13px}
+.legend{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:2px 14px;font-size:13px;margin:8px 4px 6px;padding:0;list-style:none}
+.legend li{display:flex;gap:6px;align-items:baseline}
+.legend i{font-style:normal;flex:none;width:20px;height:20px;border-radius:50%;display:inline-grid;place-items:center;color:#fff;font-size:11px;font-weight:700}
+.t1{background:var(--grn)}.t2{background:var(--blue)}.t3{background:var(--org)}
+nav.scroll{display:flex;gap:18px;white-space:nowrap;padding:12px max(5vw,16px);border-bottom:1px solid var(--line);font-size:15px;overflow-x:auto;background:var(--bg)}
+nav.scroll a{flex:none;text-decoration:none;color:var(--ink);font-weight:600}
+nav.scroll a:hover{color:var(--blue)}
+@media(min-width:900px){nav.scroll{position:sticky;top:0;z-index:5}}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:15px}
+th,td{text-align:left;vertical-align:top;padding:10px 10px;border-bottom:1px solid var(--line)}
+th{font-size:13px;color:var(--sub);font-weight:600;border-bottom:2px solid var(--ink)}
+td.n{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+.tag{display:inline-block;font-size:12px;font-weight:700;border-radius:999px;padding:1px 9px;white-space:nowrap;color:#fff}
+.ok{color:var(--grn);font-weight:700}.bad{color:var(--red);font-weight:700}.mid{color:var(--org);font-weight:700}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr));gap:14px}
+.card{border:1px solid var(--line);border-radius:12px;padding:16px 18px;background:var(--bg)}
+.card h3{margin:0 0 6px;display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.card dl{display:grid;grid-template-columns:5.2em minmax(0,1fr);gap:4px 10px;margin:8px 0 0;font-size:14.5px}
+.card dt{color:var(--sub)}
+.card dd{margin:0}
+.steps{counter-reset:s;list-style:none;padding:0;margin:0;display:grid;gap:12px}
+.steps li{counter-increment:s;display:grid;grid-template-columns:2.2em minmax(0,1fr);gap:10px}
+.steps li::before{content:counter(s);width:2em;height:2em;border-radius:50%;background:var(--ink);color:var(--bg);display:grid;place-items:center;font-weight:700}
+.road{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
+.phase{border-top:4px solid var(--blue);padding-top:10px}
+.phase:nth-child(1){border-color:var(--grn)}.phase:nth-child(3){border-color:var(--org)}
+.phase ul{padding-left:18px;margin:6px 0 0}
+.note{font-size:14px;color:var(--sub)}
+code{font-size:.92em;background:var(--pale);padding:1px 5px;border-radius:4px;overflow-wrap:anywhere}
+.alt{background:var(--pale)}
+.src li{margin:4px 0;overflow-wrap:anywhere;font-size:14.5px}
+@media(max-width:900px){.hero{grid-template-columns:minmax(0,1fr)}.mapbox{order:-1}}
+@media(max-width:720px){.road{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:600px){table{font-size:13px}th,td{padding:6px 4px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{display:flex;justify-content:space-between;gap:12px;border:0;padding:3px 0;text-align:right}.stack td::before{content:attr(data-l);color:var(--sub);text-align:left;flex:none;max-width:40%}.legend{grid-template-columns:minmax(0,1fr)}}
+</style>
+<script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+</head>
+<body>
+
+<header class="band top">
+<div class="wrap hero">
+  <div>
+    <h1>발굴 원천은 3개가 아니라 최소 12곳을 더 붙일 수 있습니다</h1>
+    <div class="meta">바로옥션 「발굴 › 원천」 전수 조사 · 2026-12-10 · 운영 DB · 수집 코드 · 공개 자료 대조</div>
+    <div class="verdict">
+      <strong>결론</strong>
+      <ul>
+        <li><b>예보 매물 0건은 고장이 아니라 꺼짐</b>입니다. 수집 크론이 매일 돌지만 <code>skipped: disabled</code>로 끝납니다(<code>KDIC_LISTINGS</code> 미설정). 활용신청 + 스위치 한 줄로 복구됩니다.</li>
+        <li><b>가장 큰 지렛대는 이미 받고 있는 온비드 「기타일반재산」</b>(약 2.9만 줄)을 처분기관별로 쪼개는 것입니다. 신탁공매 · 은행 불용 부동산 · HUG 환급사업장 · 지방공사 상가가 여기 섞여 있습니다.</li>
+        <li><b>경쟁 플랫폼과 차별화되는 원천</b>은 법원 회생·파산 자산매각 공고, 14개 신탁사 자체 수의계약, PF 정보공개 플랫폼 세 곳입니다.</li>
+      </ul>
+    </div>
+    <div class="kpis">
+      <div class="kpi"><b>33,407</b><span>경매 물건(화면)</span></div>
+      <div class="kpi"><b>7,101</b><span>공매 물건(화면)</span></div>
+      <div class="kpi warn"><b>0</b><span>예보 매물 · 수집 꺼짐</span></div>
+      <div class="kpi"><b>+12</b><span>새로 붙일 원천</span></div>
+    </div>
+  </div>
+  <div class="mapbox">
+    <h2>원천 우선순위 지도</h2>
+    <div class="fig" id="mapfig"><svg id="map" role="img" aria-label="구현 난이도와 차별화 가치로 배치한 원천 12곳"></svg></div>
+    <ul class="legend" id="legend"></ul>
+    <div class="note" style="margin:0 4px 4px">점 색: <span class="ok">초록</span> 설정·분류만 · <span style="color:var(--blue);font-weight:700">파랑</span> 신규 수집기 · <span class="mid">주황</span> 선행 신호·제휴</div>
+  </div>
+</div>
+</header>
+
+<nav class="scroll" aria-label="목차">
+  <a href="#now">1. 현재 진단</a><a href="#new">2. 새 원천 12곳</a><a href="#how">3. 원천 찾는 방법</a><a href="#build">4. 수집 설계</a><a href="#road">5. 로드맵</a><a href="#src">출처</a>
+</nav>
+
+<section class="band" id="now">
+<div class="wrap">
+  <h2>1. 현재 원천 셋 중 하나는 꺼져 있고, 하나는 덩어리째 들어옵니다</h2>
+  <p>메가 메뉴의 「원천」은 경매 · 공매 · 예보 세 줄입니다. 수집 코드와 운영 DB 실행 기록을 대조한 결과입니다.</p>
+  <div class="scroll">
+  <table class="stack">
+    <thead><tr><th>원천</th><th>수집 경로</th><th>상태</th><th>확인한 근거</th></tr></thead>
+    <tbody>
+      <tr><td><b>경매</b></td><td>법원경매정보(크론 <code>court-auction</code>)</td><td class="ok">정상</td><td>화면 33,407건. 단, 시도 코드 조회에 안 잡히는 30줄이 매회 남음(<code>ops:court-coverage</code>)</td></tr>
+      <tr><td><b>공매</b></td><td>온비드 부동산 물건목록 API(15157207) · 재산유형 9종</td><td class="mid">정상 · 미분류</td><td>2026-11-08 수집 기준 압류 28,961 · 기타일반 28,657 · 국유 5,545 · 공유 622 · 파산 188 · 수탁 43. 처분기관 구분 없이 「공매」 한 줄로 노출</td></tr>
+      <tr><td><b>예보</b></td><td>예보 파산금융회사 매물 API(15116991)</td><td class="bad">꺼짐</td><td><code>kdic_listings</code> 0줄 · 크론 기록 매일 <code>skipped: disabled</code>(최근 2026-12-09 16:45 UTC)</td></tr>
+      <tr><td>분양·공급(신호)</td><td>청약홈 · LH 공고 API</td><td class="mid">절반</td><td>청약홈 156건 저장(무순위·잔여 70 포함) · <b>LH 토지 <code>key_not_registered</code></b> — LH API 활용신청 누락</td></tr>
+    </tbody>
+  </table>
+  </div>
+  <p class="note" style="margin-top:10px">공매 화면 7,101건과 수집 6.4만 줄의 차이는 진행 중 · 부동산 · 묶음 기준 차이로 보이나 이번 조사에서 확정하지 않았습니다.</p>
+</div>
+</section>
+
+<section class="band alt" id="new">
+<div class="wrap">
+  <h2>2. 새로 붙일 원천 12곳 — 세 갈래로 나눕니다</h2>
+  <p>처분 근거 법령이 다르면 공고 장소도 다릅니다. 아래 카드의 번호는 위 지도의 점 번호와 같습니다.</p>
+  <div class="cards" id="cards"></div>
+</div>
+</section>
+
+<section class="band" id="how">
+<div class="wrap">
+  <h2>3. 원천을 빠짐없이 찾는 방법 — 법령에서 거꾸로 따라갑니다</h2>
+  <p>부동산이 강제로 · 공적으로 팔리려면 반드시 근거 법령이 있고, 법령은 공고 장소를 정해 둡니다. 그래서 <b>「처분 근거 법령 → 처분 주체 → 공고 장소」</b> 표를 채우면 원천 목록이 닫힌 집합이 됩니다.</p>
+  <div class="scroll">
+  <table class="stack">
+    <thead><tr><th>처분 근거</th><th>처분 주체</th><th>공고 장소</th><th>바로옥션</th></tr></thead>
+    <tbody id="lawrows"></tbody>
+  </table>
+  </div>
+
+  <h3>보완 탐색 다섯 가지</h3>
+  <ol class="steps">
+    <li><div><b>등기부 권리자 역추적.</b> 경매 물건 등기의 수탁자 · 근저당권자 상위 빈도(신탁사, 저축은행, HUG, 새마을금고)를 뽑아, 그 기관이 경매 말고 따로 파는 창구가 있는지 확인합니다. 신탁 공매는 법원 경매와 달리 중앙 공고 시스템이 없어 이 방법이 가장 확실합니다.</div></li>
+    <li><div><b>온비드 공고기관 빈도 분석.</b> 「기타일반재산」 줄의 공고기관명을 세어 상위 50곳을 뽑고, 각 기관이 자체 사이트에 온비드에 없는 수의계약 · 재공고를 따로 올리는지 확인합니다.</div></li>
+    <li><div><b>공공데이터포털 정기 스윕.</b> 카탈로그 검색어 「매각 · 공매 · 매물 · 처분 · 분양 · 유휴」를 주 1회 돌려 새 API를 잡습니다. 예보 API도 2026-06 판(<code>…202606</code>)으로 바뀌었듯 판 교체도 이걸로 잡힙니다.</div></li>
+    <li><div><b>경쟁 플랫폼 메뉴 대조.</b> 유료 경매 정보 서비스들의 원천 메뉴(신탁공매 · 예보 · 캠코 · 법원 공고 등)를 체크리스트로 만들어 빠진 칸을 찾습니다. 데이터를 가져오는 것이 아니라 목록만 대조합니다.</div></li>
+    <li><div><b>뉴스 키워드 알림.</b> 「공매공고 · 매각공고 · 수의계약 · 환급사업장 · 정상화 펀드」로 새 처분기관을 발견합니다. 이번 조사에서 HUG 환급사업장 23곳 매각설명회와 PF 정보공개 플랫폼이 이 경로로 나왔습니다.</div></li>
+  </ol>
+</div>
+</section>
+
+<section class="band alt" id="build">
+<div class="wrap">
+  <h2>4. 수집 설계 — 원천마다 어댑터 하나, 정규화는 한 곳</h2>
+  <ol class="steps">
+    <li><div><b>원천 어댑터</b>: API형(예보 · LH · 온비드)과 게시판형(신탁사 14곳 · 법원 공고 · HUG · 지방공사)을 같은 출력 모양으로 맞춥니다. 공통 칸은 원천 · 처분기관 · 처분 근거 · 공고 URL · 소재지 · 최저가 · 일정 · 상태 · 첨부입니다.</div></li>
+    <li><div><b>첨부 PDF 판독</b>: 법원 회생·파산 공고와 신탁사 공고는 본문이 PDF입니다. 글자 추출 후 사건번호 · 물건 · 최저가 · 입찰 기간을 뽑고, 뽑지 못한 칸은 비워 「공고문 확인」으로 둡니다.</div></li>
+    <li><div><b>PNU로 묶고 중복 제거</b>: 같은 신탁 물건이 온비드와 신탁사 사이트에, HUG 사업장이 온비드와 HUG 마켓에 동시에 올라옵니다. 주소 → PNU로 묶고 원천 표지는 여러 개 달아 「어디서 먼저 · 어디서만」을 보여 줍니다.</div></li>
+    <li><div><b>기존 신호 결합</b>: 위반건축물 등급 · 실거래 · 출구 경로 계산을 새 원천에도 그대로 겁니다. 원천이 늘어도 화면 규칙은 하나입니다.</div></li>
+    <li><div><b>개인정보 · 이용 조건</b>: 회생·파산 공고에는 채무자 실명이 들어 있습니다. 예보 수집기처럼 이름 · 연락처는 저장하지 않고 사건번호 · 파산관재인 직함만 둡니다. 게시판 수집 전 각 사이트 이용약관 · robots를 확인하고, 하루 1회 · 저빈도로 받습니다.</div></li>
+  </ol>
+  <h3>메가 메뉴 「원천」 개편안</h3>
+  <p>경매 · 공매 · 예보 세 줄을 다음 아홉 줄로 바꿉니다. 건수가 0인 줄은 「수집 준비 중」으로 표시해 0을 고장으로 읽히지 않게 합니다.</p>
+  <p><b>경매</b> · <b>공매</b>(압류 · 국유 · 공유) · <b>신탁공매</b> · <b>예보 · 파산재단</b> · <b>회생 · 파산 매각</b> · <b>PF 사업장</b> · <b>HUG 환급사업장</b> · <b>공공 토지 · 상가</b>(LH · 지방공사) · <b>농지은행</b></p>
+</div>
+</section>
+
+<section class="band" id="road">
+<div class="wrap">
+  <h2>5. 로드맵 — 첫 주에 원천 넷이 열립니다</h2>
+  <div class="road">
+    <div class="phase"><b>1주 · 설정과 분류</b>
+      <ul><li>예보 API 활용신청 확인 → <code>KDIC_LISTINGS=on</code></li><li>LH 공고 API(15058530 · 15056765) 활용신청 → LH 토지 · 상가</li><li>온비드 기타일반을 공고기관명으로 분류: 신탁사 · 은행 · HUG · 지방공사 · 공기업</li><li>청약홈 무순위 · 잔여세대를 원천 줄로 노출</li></ul></div>
+    <div class="phase"><b>1개월 · 차별화 원천</b>
+      <ul><li>법원 회생·파산 자산매각 공고 + PDF 판독</li><li>14개 신탁사 공매 · 수의계약 게시판 어댑터</li><li>HUG 공매공고(HUG 마켓) — 온비드와 묶기</li></ul></div>
+    <div class="phase"><b>분기 · 넓히기와 선행 신호</b>
+      <ul><li>PF 정보공개 플랫폼(9개 협회 · 월 갱신)</li><li>지방공사 토지분양 시스템 · 선착순 수의계약</li><li>농지은행 직거래 플랫폼</li><li>NPL 매각 정보 제휴 검토 · 군 유휴부지는 지자체 경유 신호로</li></ul></div>
+  </div>
+  <p class="note" style="margin-top:16px">조사 한계: 이 세션의 네트워크에서는 대법원(scourt.go.kr) · 조달청(pps.go.kr) 페이지를 직접 열 수 없어 검색 결과로 게시판 구조를 확인했습니다. 신탁사별 게시판 주소와 온비드 응답의 공고기관 칸 이름은 구현 첫날 실물로 확인해야 합니다.</p>
+</div>
+</section>
+
+<section class="band alt" id="src">
+<div class="wrap">
+  <h2>출처</h2>
+  <ul class="src">
+    <li>운영 DB <code>public_data_cache</code> 크론 기록(<code>ops:kdic:runs:v1</code> · <code>ops:supply:runs:v1</code> · <code>ops:court-coverage:runs:v1</code>), <code>kdic_listings</code> 건수 — 2026-12-10 조회</li>
+    <li>수집 코드 <code>exitwise-next/lib/listings/onbid-client.ts</code> · <code>lib/kdic/listings.ts</code> · <code>app/api/cron/supply-notices</code></li>
+    <li><a href="https://www.data.go.kr/data/15157216/openapi.do">공공데이터포털 — 한국자산관리공사 온비드 API</a> · <a href="https://www.data.go.kr/data/15058530/openapi.do">LH 분양임대공고문 조회</a> · <a href="https://www.data.go.kr/data/15056765/openapi.do">LH 공고별 공급정보(토지 · 상가)</a> · <a href="https://www.data.go.kr/data/15098905/openapi.do">청약홈 경쟁률(잔여세대 · 임의공급 포함)</a> · <a href="https://www.data.go.kr/data/15160061/fileData.do">예보 파산금융회사 매물 투자 안내집</a></li>
+    <li><a href="https://www.scourt.go.kr/portal/notice/realestate/RealNoticeList.work">대법원 공고 — 회생·파산 부동산 매각 공고 게시판</a></li>
+    <li><a href="https://www.hankyung.com/article/2025012368891">PF 정보공개 플랫폼 출범(한국경제, 2025-01-23)</a> · <a href="https://fsc.go.kr/po010106/84180">금융위원회 — 플랫폼 2025-02-28 기준 369개 사업장 · 6.3조 원</a></li>
+    <li><a href="https://khug.or.kr/khmb/m/pb/pa/pbpa000002.jsp?idx=38557">HUG 2026년 제10회 부동산 공매공고</a> · <a href="https://biz.newdaily.co.kr/site/data/html/2026/09/01/2026090100145.html">HUG 환급사업장 23곳 매각설명회(뉴데일리, 2026-09-01)</a></li>
+    <li><a href="https://safehomes.kr/insights/trust-auction-information-guide/">신탁 공매 공고 위치 안내</a> · <a href="https://www.khan.co.kr/article/202508250816001">부동산신탁사 14개사 실적(경향신문, 2025-08)</a></li>
+    <li><a href="https://biz.sbs.co.kr/amp/article/20000227900">우리은행 불용 부동산 7곳 온비드 공개 매각(SBS Biz, 2025-04)</a></li>
+    <li><a href="https://www.mafra.go.kr/bbs/home/792/578398/artclView.do">농식품부 — 농지 직거래 플랫폼 · 농지은행 사업</a> · <a href="https://www.etoday.co.kr/news/view/2523552">농지은행 통합포털 · 농협 매물 연계(이투데이)</a></li>
+    <li><a href="https://www.heraldk.com/article/2026042001023951441">GH 토지 선착순 수의계약 공급(2026-04)</a> · <a href="https://biz.sbs.co.kr/amp/article/20000293012">SH 상가 분양(2026-02)</a></li>
+    <li><a href="https://v.daum.net/v/20250910003854103">NPL 온라인 거래 플랫폼 등장</a> · <a href="https://www.pwc.com/kr/ko/insights/issue-brief/samilpwc_2025-npl-market.pdf">삼일PwC 2025 NPL 시장 보고서</a></li>
+  </ul>
+</div>
+</section>
+
+<script>
+{
+const S=[
+ {n:1,t:1,name:'예보 파산재단 매물',x:1.0,y:2.7,org:'예금보험공사',law:'예금자보호법 · 파산 절차',how:'공공데이터포털 15116991 API(하루 10,000회 · 자동승인). 수집기는 이미 있음 — 활용신청 확인 후 <code>KDIC_LISTINGS=on</code>. 예보 누리집 「매각부동산 안내」는 API에 없는 미술품 · 채권 확인용.',size:'수백 건 규모(추정) · 저축은행 파산재단 토지 · 숙박 · 임야',why:'지금 0건으로 노출 중 — 신뢰도 문제'},
+ {n:2,t:1,name:'LH 토지 · 상가 공급',x:1.3,y:2.2,org:'한국토지주택공사',law:'공공주택특별법 · 택지개발촉진법',how:'공공데이터포털 15058530(공고문) + 15056765(공고별 토지 · 상가 · 예정가격). 수집기 있음 — 현재 <code>key_not_registered</code>, 활용신청만 하면 열림.',size:'토지 · 단지 내 상가 공고 상시',why:'유형 「상업 · 토지」의 공급 원천'},
+ {n:3,t:1,name:'온비드 처분기관 분류',x:1.8,y:4.1,org:'캠코 온비드 이용기관',law:'공공기관운영법 · 신탁법 · 은행 내규',how:'이미 받는 「기타일반재산」(약 2.9만 줄)을 공고기관명으로 분류: 「○○신탁」 → 신탁공매, 은행 → 불용 부동산, 주택도시보증공사 → 환급사업장, SH · GH → 공공 상가. 새 수집 없이 원천 줄 4개가 생김.',size:'약 2.9만 줄(2026-11-08)',why:'가장 적은 일로 가장 많이 열림'},
+ {n:4,t:1,name:'청약홈 무순위 · 잔여세대',x:1.1,y:1.8,org:'한국부동산원',law:'주택공급에 관한 규칙',how:'이미 저장 중(잔여 70건). 「분양 · 공급」 신호에서 원천 줄로 올려 시세 대비 차익 계산을 붙임.',size:'수십 건/일',why:'경매 외 저가 취득 경로'},
+ {n:5,t:2,name:'신탁사 공매 · 수의계약(14곳)',x:3.5,y:4.6,org:'한국토지신탁 · 한국자산신탁 · KB부동산신탁 · 하나자산신탁 · 코람코 · 대한토지신탁 · 교보 · 신영 · 우리 · 무궁화 · 대신 · 신한 · 한국투자 · 코리아신탁',law:'신탁법 · 담보신탁 계약',how:'각 사 누리집 「분양/공매」 게시판 어댑터 14개. 본 공매는 온비드와 겹치지만 유찰 후 수의계약 · 재공고는 신탁사 사이트에만 오르는 경우가 많음 → PNU로 온비드와 묶어 「수의계약 가능」을 표시.',size:'중앙 공고 시스템 없음 — 사별 게시판',why:'PF 부실로 물량 증가 · 경쟁사 대비 차별'},
+ {n:6,t:2,name:'법원 회생 · 파산 자산매각',x:3.8,y:4.9,org:'서울회생법원 등 · 파산관재인',law:'채무자회생법(임의매각)',how:'대법원 누리집 공고 › 회생·파산 게시판 목록 수집 + 첨부 PDF 판독(사건번호 · 물건 · 최저가 · 입찰 기간). 경매가 아닌 관재인 매각이라 법원경매정보에 없음.',size:'개인파산 「하단」 사건 공고 상시',why:'어디에도 정리돼 있지 않은 원천'},
+ {n:7,t:2,name:'PF 정보공개 플랫폼',x:3.0,y:4.2,org:'9개 업권 금융협회(저축은행중앙회 등)',law:'금융위 PF 연착륙 대책',how:'각 협회 누리집 공시 자료를 월 1회 수집. 주소 · 면적 · 감정가 · 경공매 경과 · 수의계약 가능 여부 · 인허가가 정형으로 나옴.',size:'369개 사업장 · 6.3조 원(2025-02-28)',why:'개발용지 · 미완성 건물 — 컨설팅 단가 높음'},
+ {n:8,t:2,name:'HUG 환급사업장 공매',x:2.3,y:3.3,org:'주택도시보증공사',law:'주택도시기금법 · 분양보증 약관',how:'HUG 누리집 공매공고 · HUG 마켓 수집, 온비드 물건과 PNU로 묶음. 1회 이상 유찰 시 직전 공매가 이상 수의계약 가능 — 이 표지를 살림.',size:'2026년 제10회 공고 · 환급사업장 23곳',why:'대형 · 장기 유찰 물건(예: 44회 유찰)'},
+ {n:9,t:2,name:'지방공사 토지 · 상가',x:3.0,y:2.8,org:'SH · GH · iH · 부산도시공사 등',law:'지방공기업법',how:'SH 분양 공고, GH 토지분양시스템 등 공사별 어댑터. 입찰분은 온비드와 겹치고, 선착순 수의계약 공급은 자체 사이트에만 있음.',size:'공사별 연 수십 필지 · 상가 수십 호',why:'할인 분양 · 선착순 — 급매 신호와 결합'},
+ {n:10,t:2,name:'농지은행',x:3.4,y:2.4,org:'한국농어촌공사',law:'한국농어촌공사법 · 농지법',how:'농지은행 포털(fbo.or.kr) 직거래 플랫폼(2026-07 운영 시작) 매물 · 공공임대 농지 · 가격 정보. 농협 매물 연계 예정.',size:'임대수탁 6.4만 농가 · 매입 예산 1.7조(2026)',why:'유형 「농지 · 임야」 전용 원천'},
+ {n:11,t:3,name:'NPL 매각 정보',x:4.6,y:4.0,org:'유암코 · F&I 4사 · 저축은행 공동매각 · NPL 거래 플랫폼',law:'자산유동화법 · 금융기관 내규',how:'공개 공고는 드물어 수집보다 제휴형. 경매 접수 전 담보 물건을 미리 알 수 있는 선행 신호. 신문 채권양도 공고 모음도 보조 경로.',size:'은행권 연 수조 원 규모',why:'경매 이전 단계 — 매수 타이밍 선점'},
+ {n:12,t:3,name:'군 유휴부지',x:4.4,y:2.0,org:'국방부 → 지자체',law:'국유재산법 · 국방군사시설사업법',how:'국방부가 상 · 하반기 지자체 수요조사로 정보를 냄 — 매각 공고 전 단계. 지자체 공고 · 국방부 보도를 신호로만 받음.',size:'연 2회',why:'개발 신호 — 직접 매물은 아님'}
+];
+const LAW=[
+ ['민사집행법','법원','법원경매정보','<span class="ok">있음</span>'],
+ ['국세징수법 · 지방세징수법','세무서 · 지자체 → 캠코','온비드(압류재산)','<span class="ok">있음</span>'],
+ ['국유재산법 · 공유재산법','캠코 · 지자체 · 교육청','온비드(국유 · 공유)','<span class="ok">있음</span>'],
+ ['예금자보호법','예보 · 파산재단','공공데이터 API · 예보 누리집','<span class="bad">꺼짐</span>'],
+ ['신탁법(담보신탁)','부동산신탁사 14곳','온비드 + 각 사 누리집','<span class="mid">섞여 있음</span>'],
+ ['채무자회생법','파산관재인 · 회생법원','대법원 공고 게시판','<span class="bad">없음</span>'],
+ ['주택도시기금법','HUG','HUG 마켓 + 온비드','<span class="mid">섞여 있음</span>'],
+ ['공공기관운영법','공기업 · 준정부기관 · 은행','온비드(기타일반)','<span class="mid">섞여 있음</span>'],
+ ['공공주택특별법 · 지방공기업법','LH · 지방공사','LH 청약플러스 · 공사별 시스템','<span class="mid">키 누락</span>'],
+ ['금융위 PF 대책','금융회사 · 9개 협회','협회 누리집 PF 공시','<span class="bad">없음</span>'],
+ ['농지법','농어촌공사','농지은행 포털','<span class="bad">없음</span>']
+];
+const tc=['','t1','t2','t3'];
+const tn=['','설정 · 분류','신규 수집기','신호 · 제휴'];
+document.getElementById('legend').innerHTML=S.map(s=>`<li><i class="${tc[s.t]}">${s.n}</i><span>${s.name}</span></li>`).join('');
+document.getElementById('cards').innerHTML=S.map(s=>`<article class="card"><h3><span class="tag ${tc[s.t]}">${s.n} · ${tn[s.t]}</span>${s.name}</h3><dl><dt>운영</dt><dd>${s.org}</dd><dt>근거</dt><dd>${s.law}</dd><dt>규모</dt><dd>${s.size}</dd><dt>방법</dt><dd>${s.how}</dd><dt>왜</dt><dd>${s.why}</dd></dl></article>`).join('');
+document.getElementById('lawrows').innerHTML=LAW.map(r=>`<tr><td><b>${r[0]}</b></td><td>${r[1]}</td><td>${r[2]}</td><td>${r[3]}</td></tr>`).join('');
+const svg=document.getElementById('map');
+const draw=()=>{
+  const W=svg.clientWidth,H=svg.clientHeight;if(!W||!H)return;
+  const m={l:34,r:14,t:16,b:40},iw=W-m.l-m.r,ih=H-m.t-m.b;
+  const X=v=>m.l+(v-0.6)/(5.0-0.6)*iw,Y=v=>m.t+ih-(v-1.4)/(5.3-1.4)*ih;
+  const cs=getComputedStyle(document.body);
+  const col=['',cs.getPropertyValue('--grn'),cs.getPropertyValue('--blue'),cs.getPropertyValue('--org')];
+  const r=W<420?11:13;
+  let h=`<rect x="${m.l}" y="${m.t}" width="${iw/2}" height="${ih/2}" fill="var(--pale)"/>`;
+  h+=`<line x1="${m.l}" y1="${m.t+ih}" x2="${m.l+iw}" y2="${m.t+ih}" stroke="var(--ink)"/><line x1="${m.l}" y1="${m.t}" x2="${m.l}" y2="${m.t+ih}" stroke="var(--ink)"/>`;
+  h+=`<line x1="${m.l+iw/2}" y1="${m.t}" x2="${m.l+iw/2}" y2="${m.t+ih}" stroke="var(--line)" stroke-dasharray="4 4"/><line x1="${m.l}" y1="${m.t+ih/2}" x2="${m.l+iw}" y2="${m.t+ih/2}" stroke="var(--line)" stroke-dasharray="4 4"/>`;
+  h+=`<text x="${m.l+8}" y="${m.t+18}" style="fill:var(--ink);font-weight:700">먼저 할 일</text>`;
+  h+=`<text x="${m.l+iw-8}" y="${m.t+18}" text-anchor="end" style="fill:var(--ink);font-weight:700">차별화 투자</text>`;
+  h+=`<text x="${m.l+iw/2}" y="${H-8}" text-anchor="middle">구현 난이도 → 어려움</text>`;
+  h+=`<text transform="translate(14 ${m.t+ih/2}) rotate(-90)" text-anchor="middle">차별화 가치 →</text>`;
+  h+=S.map(s=>`<g><circle cx="${X(s.x)}" cy="${Y(s.y)}" r="${r}" fill="${col[s.t]}" stroke="var(--bg)" stroke-width="2"/><text x="${X(s.x)}" y="${Y(s.y)+4.5}" text-anchor="middle" style="fill:#fff;stroke:none;font-weight:700;font-size:12px">${s.n}</text></g>`).join('');
+  svg.innerHTML=h;
+};
+const ro=new ResizeObserver(draw);ro.observe(svg);
+}
+</script>
+</body>
+</html>
