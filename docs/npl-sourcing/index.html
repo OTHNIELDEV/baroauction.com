@@ -1,0 +1,331 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>바로옥션 NPL 원천 검토</title>
+<meta name="claude:search" content="바로옥션에 금융기관 NPL(부실채권) 물건을 경매·공매·위반건축물처럼 수집할 수 있는지 검토한 보고서. NPL의 생애주기별 공개 범위, 경매 데이터에서 NPL을 판별하는 규칙, 공고형 원천과 선행 신호, 화면 예시, 법·규제 가드레일, 단계별 로드맵을 담았다. 흰 바탕에 파란 강조색의 리서치 리포트 형식.">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/pretendard@1.3.9/dist/web/static/pretendard.min.css">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0b1020);--ink:light-dark(#0f1629,#e8edf8);--sub:light-dark(#4a556d,#a9b3c9);--line:light-dark(#dfe5f0,#26304a);--blue:light-dark(#1d5cf0,#7aa2ff);--pale:light-dark(#eef3ff,#131c36);--org:light-dark(#e2670c,#ff9a4d);--grn:light-dark(#127a4a,#55d39a);--red:light-dark(#c8261b,#ff7a70);--mute:light-dark(#c9d1e0,#3a4562)}
+:root[data-theme=light]{color-scheme:light}
+:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:72px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 Pretendard,"Apple SD Gothic Neo","Malgun Gothic",system-ui,sans-serif;overflow-x:clip;word-break:keep-all}
+a{color:var(--blue)}
+.band{padding-block:clamp(28px,4vw,56px);padding-inline:max(5vw,16px)}
+.wrap{max-width:1240px;margin:0 auto}
+.top{background:var(--pale);border-bottom:1px solid var(--line)}
+h1{font-size:clamp(30px,4.2vw,46px);line-height:1.12;letter-spacing:-.02em;margin:0 0 14px;text-wrap:balance}
+h2{font-size:26px;line-height:1.25;letter-spacing:-.01em;margin:0 0 14px;text-wrap:balance}
+h3{font-size:18px;margin:22px 0 8px}
+p{margin:0 0 12px;max-width:70ch}
+.meta{color:var(--sub);font-size:14px;margin-bottom:18px}
+.hero{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);gap:clamp(20px,3vw,40px);align-items:start}
+.verdict{background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:18px 20px;margin-top:6px}
+.verdict ul{margin:0;padding-left:20px}
+.verdict li{margin:6px 0}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(8em,1fr));gap:12px;margin:18px 0 0}
+.kpi{border-top:3px solid var(--ink);padding-top:8px}
+.kpi b{display:block;font-size:clamp(22px,2.8vw,30px);line-height:1.1;font-variant-numeric:tabular-nums}
+.kpi span{font-size:13px;color:var(--sub);display:block}
+.panel{background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:16px 16px 10px}
+.panel h2{font-size:18px;margin:0 0 4px}
+.panel .note{margin:0 0 10px}
+.life{list-style:none;margin:0;padding:0;display:grid;gap:10px}
+.life li{display:grid;grid-template-columns:2em minmax(0,1fr);gap:10px;align-items:start}
+.life .no{width:2em;height:2em;border-radius:50%;display:grid;place-items:center;font-weight:700;font-size:13px;color:#fff}
+.life .nm{font-weight:700}
+.life .who{font-size:13px;color:var(--sub)}
+.vis{display:grid;grid-template-columns:minmax(0,1fr) 5.2em;gap:8px;align-items:center;margin:4px 0 2px}
+.vis .bar{height:10px;border-radius:99px;background:var(--line);overflow:hidden}
+.vis .bar i{display:block;height:100%;border-radius:99px}
+.vis em{text-align:right;font-style:normal;font-size:12.5px;font-weight:700;white-space:nowrap}
+.life .src{font-size:13.5px}
+.v0{background:var(--mute)}.v1{background:var(--org)}.v2{background:var(--blue)}.v3{background:var(--grn)}
+.c0{color:var(--sub)}.c1{color:var(--org)}.c2{color:var(--blue)}.c3{color:var(--grn)}
+nav.scroll{display:flex;gap:18px;white-space:nowrap;padding:12px max(5vw,16px);border-bottom:1px solid var(--line);font-size:15px;overflow-x:auto;background:var(--bg)}
+nav.scroll a{flex:none;text-decoration:none;color:var(--ink);font-weight:600}
+nav.scroll a:hover{color:var(--blue)}
+@media(min-width:900px){nav.scroll{position:sticky;top:0;z-index:5}}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:15px}
+th,td{text-align:left;vertical-align:top;padding:10px;border-bottom:1px solid var(--line)}
+th{font-size:13px;color:var(--sub);font-weight:600;border-bottom:2px solid var(--ink)}
+td.n{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+.ok{color:var(--grn);font-weight:700}.bad{color:var(--red);font-weight:700}.mid{color:var(--org);font-weight:700}
+.tag{display:inline-block;font-size:12px;font-weight:700;border-radius:999px;padding:1px 9px;white-space:nowrap;color:#fff}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr));gap:14px}
+.card{border:1px solid var(--line);border-radius:12px;padding:16px 18px;background:var(--bg)}
+.card h3{margin:0 0 6px;display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.card dl{display:grid;grid-template-columns:4.6em minmax(0,1fr);gap:4px 10px;margin:8px 0 0;font-size:14.5px}
+.card dt{color:var(--sub)}
+.card dd{margin:0}
+.layer{margin:26px 0 10px;display:flex;gap:10px;align-items:baseline;flex-wrap:wrap}
+.layer h3{margin:0}
+.layer p{margin:0;color:var(--sub);font-size:14.5px}
+.steps{counter-reset:s;list-style:none;padding:0;margin:0;display:grid;gap:12px}
+.steps li{counter-increment:s;display:grid;grid-template-columns:2.2em minmax(0,1fr);gap:10px}
+.steps li::before{content:counter(s);width:2em;height:2em;border-radius:50%;background:var(--ink);color:var(--bg);display:grid;place-items:center;font-weight:700}
+.road{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
+.phase{border-top:4px solid var(--blue);padding-top:10px}
+.phase:nth-child(1){border-color:var(--grn)}.phase:nth-child(3){border-color:var(--org)}
+.phase ul{padding-left:18px;margin:6px 0 0}
+.note{font-size:14px;color:var(--sub)}
+code{font-size:.92em;background:var(--pale);padding:1px 5px;border-radius:4px;overflow-wrap:anywhere}
+pre{overflow-x:auto;background:var(--pale);border-radius:10px;padding:14px 16px;font-size:13.5px;line-height:1.5;margin:0}
+pre code{background:none;padding:0;overflow-wrap:normal}
+.codehead{display:flex;justify-content:space-between;align-items:center;margin:18px 0 6px;gap:10px}
+.codehead b{font-size:15px}
+button{font:inherit;font-size:14px;font-weight:600;min-height:44px;padding:0 16px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--ink);cursor:pointer}
+button:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
+.alt{background:var(--pale)}
+.score{display:grid;gap:8px;margin:10px 0 0}
+.score .row{display:grid;grid-template-columns:minmax(0,15em) minmax(0,1fr) 3.2em;gap:10px;align-items:center;font-size:14.5px}
+.score .bar{height:14px;background:var(--line);border-radius:4px;overflow:hidden}
+.score .bar i{display:block;height:100%;background:var(--blue)}
+.score .pt{text-align:right;font-weight:700;font-variant-numeric:tabular-nums}
+.tiers{display:flex;gap:8px;flex-wrap:wrap;margin:14px 0 0}
+.mock{border:1px solid var(--line);border-radius:12px;overflow:hidden;background:var(--bg)}
+.mock .bar{display:flex;gap:8px;flex-wrap:wrap;padding:12px 14px;border-bottom:1px solid var(--line);background:var(--pale)}
+.chip{font-size:13.5px;font-weight:600;padding:6px 12px;border-radius:99px;border:1px solid var(--line);background:var(--bg)}
+.chip.on{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.item{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px 16px;padding:14px;border-bottom:1px solid var(--line)}
+.item:last-child{border-bottom:0}
+.item .t{font-weight:700}
+.item .d{font-size:14px;color:var(--sub)}
+.item .badges{display:flex;gap:6px;flex-wrap:wrap;grid-column:1/-1}
+.item .px{text-align:right;font-variant-numeric:tabular-nums;font-size:14px}
+.item .px b{display:block;font-size:17px}
+.b-grn{background:var(--grn)}.b-blue{background:var(--blue)}.b-org{background:var(--org)}.b-red{background:var(--red)}
+.src li{margin:4px 0;overflow-wrap:anywhere;font-size:14.5px}
+@media(max-width:900px){.hero{grid-template-columns:minmax(0,1fr)}.panel{order:-1}}
+@media(max-width:720px){.road{grid-template-columns:minmax(0,1fr)}.score .row{grid-template-columns:minmax(0,1fr) 3.2em}.score .bar{grid-column:1/-1;grid-row:2}}
+@media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:7em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:6.5em;margin-inline-start:-7em;white-space:normal;color:var(--sub)}.stack td:empty{display:none}}
+</style>
+<script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+</head>
+<body>
+
+<header class="band top">
+<div class="wrap hero">
+  <div>
+    <h1>NPL은 「전부 수집」이 안 됩니다 — 대신 이미 받는 경매 데이터에서 판별하는 것이 가장 큰 원천입니다</h1>
+    <div class="meta">바로옥션 「발굴 › 원천」 NPL 검토 · 2026-12-12 · 수집 코드(exitwise-next) · 공개 자료 · 업계 보고서 대조</div>
+    <div class="verdict">
+      <strong>결론</strong>
+      <ul>
+        <li><b>경공매 · 위반건축물처럼 전국 물건을 빠짐없이 긁어오는 것은 불가능합니다.</b> 경매(민사집행법) · 공매(국세징수법) · 위반건축물(건축법 · 행정 공고)은 법이 공고를 강제하지만, NPL 매각은 사적 계약이라 공고 의무가 없습니다. 은행 매각은 수천억 원 단위 「풀」을 초청 입찰로 팔고, 물건 목록은 비밀유지계약 뒤에 있습니다.</li>
+        <li><b>그러나 NPL의 「출구」는 대부분 법원 경매입니다.</b> 유동화회사 · F&amp;I · AMC가 산 담보채권은 경매로 회수되고, 그때 채권자 이름이 공개됩니다. <b>이미 받는 법원경매 사건 상세</b>에서 채권자 유형 · 승계 여부로 NPL을 판별하면 새 사이트를 하나도 긁지 않고 「NPL 경매」 원천 줄이 생깁니다.</li>
+        <li><b>경매 전 단계 채권 매각은 공고형 원천 4곳 + 제휴 1곳으로 보완</b>합니다: 법원 회생 · 파산 「부실채권 공개매각」 공고, 예보 파산재단, 저축은행 · 상호금융 공고 게시판, AMC 투자설명회, NPL 거래 플랫폼(제휴).</li>
+        <li><b>판별 결과를 NPL 판정데스크(npl.exitwise.io)의 배당 계산에 바로 넘기면</b> 경쟁 경매 정보 서비스의 「NPL 물건 필터」를 넘어 「채권 매입 적정가」까지 보여 줄 수 있습니다.</li>
+      </ul>
+    </div>
+    <div class="kpis">
+      <div class="kpi"><b>17.7조</b><span>은행권 부실채권 · 2026 1분기</span></div>
+      <div class="kpi"><b>36.2%</b><span>정리 중 매각 비중 · 2025</span></div>
+      <div class="kpi"><b>68.2%</b><span>평균 매입률(낙찰액/OPB) · 2026 2분기</span></div>
+      <div class="kpi"><b>3.48조</b><span>새마을금고 상반기 매각 · 2026</span></div>
+    </div>
+    <p class="note" style="margin-top:8px">수치 출처: 삼정KPMG 「NPL 시장 동향과 2026년 하반기 전망」(금감원 자료 인용) · 뉴데일리(새마을금고, 91.7%를 MG AMCO가 인수).</p>
+  </div>
+  <div class="panel">
+    <h2>NPL은 어디서 보이고 어디서 사라지나</h2>
+    <p class="note">담보대출 하나가 부실채권이 되어 회수되기까지 여섯 단계. 막대는 그 단계의 공개 정도입니다.</p>
+    <ol class="life" id="life"></ol>
+  </div>
+</div>
+</header>
+
+<nav class="scroll" aria-label="목차">
+  <a href="#why">1. 왜 다른가</a><a href="#src">2. 원천 3층</a><a href="#rule">3. 판별 규칙</a><a href="#ui">4. 화면</a><a href="#law">5. 가드레일</a><a href="#road">6. 로드맵</a><a href="#ref">출처</a>
+</nav>
+
+<section class="band" id="why">
+<div class="wrap">
+  <h2>1. 경공매 · 위반건축물은 「공고 의무」가 있어서 수집됐고, NPL에는 그게 없습니다</h2>
+  <p>지금 바로옥션이 전국 단위로 가져오는 세 원천은 모두 법이 「어디에 공고하라」고 정해 둔 덕분입니다. NPL은 같은 표에 넣으면 빈칸이 생깁니다.</p>
+  <div class="scroll">
+  <table class="stack">
+    <thead><tr><th>구분</th><th>공고 근거</th><th>공고 장소</th><th>거래 단위</th><th>바로옥션 수집</th></tr></thead>
+    <tbody>
+      <tr><td><b>경매</b></td><td>민사집행법</td><td>법원경매정보(단일)</td><td>물건</td><td class="ok">크론 <code>court-auction</code></td></tr>
+      <tr><td><b>공매</b></td><td>국세징수법 · 국유재산법</td><td>온비드(단일)</td><td>물건</td><td class="ok">크론 <code>listings-onbid</code></td></tr>
+      <tr><td><b>위반건축물</b></td><td>건축법 · 행정절차</td><td>지자체 게시판 229곳</td><td>건물</td><td class="ok">크론 <code>violation-notices</code></td></tr>
+      <tr><td><b>NPL(은행 → 투자사)</b></td><td class="bad">없음(사적 계약)</td><td>초청 입찰 · 비밀유지계약</td><td>풀(수백~수천억)</td><td class="bad">불가</td></tr>
+      <tr><td><b>NPL(투자사 → 개별)</b></td><td class="mid">없음 · 일부 자율 공고</td><td>기관 게시판 · 플랫폼 · 설명회</td><td>채권 1건</td><td class="mid">부분</td></tr>
+      <tr><td><b>NPL(경매로 회수)</b></td><td>민사집행법</td><td>법원경매정보</td><td>물건</td><td class="ok">이미 받는 중 · 판별만 없음</td></tr>
+    </tbody>
+  </table>
+  </div>
+  <p class="note" style="margin-top:10px">위반건축물 수집기는 229개 지자체 게시판을 매일 도는 「흩어진 게시판」형입니다. NPL 공고형 원천(저축은행 · 상호금융 게시판)도 같은 틀을 재사용할 수 있지만, 지자체와 달리 올리는 곳이 적고 형식이 제각각이라 수율이 낮습니다.</p>
+</div>
+</section>
+
+<section class="band alt" id="src">
+<div class="wrap">
+  <h2>2. 원천은 세 층 — 판별(A)이 물량, 공고(B)가 차별화, 신호(C)가 정확도를 맡습니다</h2>
+  <p>카드의 「우선」은 구현 순서입니다. A1이 가장 적은 일로 가장 많은 물건을 엽니다.</p>
+  <div id="layers"></div>
+</div>
+</section>
+
+<section class="band" id="rule">
+<div class="wrap">
+  <h2>3. 판별 규칙 — 채권자가 누구인가로 점수를 매기고, 세 단계로 표시합니다</h2>
+  <p>유료 경매 정보 서비스의 「NPL 물건」 필터도 같은 원리(채권자명이 유동화회사 · 채권 승계)로 만듭니다. 바로옥션은 여기에 DART 자산양도 사전과 배당 계산을 얹어 「누가 어느 은행에서 얼마에 샀을 법한가」까지 보여 줍니다.</p>
+  <div class="score" id="score"></div>
+  <div class="tiers">
+    <span class="tag b-grn">60점 이상 · NPL 확정</span>
+    <span class="tag b-blue">35~59점 · NPL 유력</span>
+    <span class="tag b-org">15~34점 · 매각 예비군</span>
+  </div>
+  <p class="note" style="margin-top:10px">「매각 예비군」은 아직 원채권자(은행 · 금고)가 들고 있지만 유찰이 거듭돼 채권 매각으로 넘어갈 가능성이 큰 물건입니다. 투자자에게는 「채권 매입 협상 대상」 신호입니다. 점수 가중치는 첫 달 실제 결과로 다시 맞춥니다.</p>
+
+  <div class="codehead"><b>채권자 분류 · 점수 초안(TypeScript)</b><button type="button" id="copy">복사</button></div>
+<pre><code id="code">// lib/npl/classify.ts — 법인 채권자명만 받는다(자연인 이름은 저장 · 로그 금지)
+export type NplCreditorClass = 'spc' | 'fni_amc' | 'daebu' | 'fin_origin' | 'other'
+
+const RX: [NplCreditorClass, RegExp][] = [
+  ['spc', /유동화전문(유한)?회사|제\s*\d+\s*차\s*유동화/],
+  ['fni_amc', /에프앤아이|F\s*&amp;\s*I|유암코|연합자산관리|자산관리(회사|대부)?|AMC|엠지에이엠씨|엔피엘/i],
+  ['daebu', /대부(주식회사|\(주\)|$)|\(주\).*대부/],
+  ['fin_origin', /은행|저축은행|새마을금고|신용협동조합|신협|농업협동조합|농협|축협|수산업협동조합|수협|산림조합|캐피탈|보험/],
+]
+
+export function creditorClass(name: string): NplCreditorClass {
+  const s = name.replace(/\s+/g, ' ').trim()
+  for (const [k, rx] of RX) if (rx.test(s)) return k
+  return 'other'
+}
+
+export function nplScore(x: {
+  cls: NplCreditorClass; succession: boolean; voluntary: boolean
+  failedRounds: number; claimToAppraisal: number | null; inDartSpcDict: boolean
+}): { score: number; tier: 'confirmed' | 'likely' | 'reserve' | null } {
+  let s = 0
+  if (x.cls === 'spc') s += 60
+  else if (x.cls === 'fni_amc') s += 50
+  else if (x.cls === 'daebu') s += 35
+  if (x.succession) s += 40
+  if (x.voluntary) s += 10
+  if (x.inDartSpcDict) s += 20
+  if (x.cls === 'fin_origin' &amp;&amp; x.failedRounds >= 2 &amp;&amp; (x.claimToAppraisal ?? 0) >= 0.7) s += 15
+  const tier = s >= 60 ? 'confirmed' : s >= 35 ? 'likely' : s >= 15 ? 'reserve' : null
+  return { score: Math.min(s, 100), tier }
+}</code></pre>
+  <p class="note" style="margin-top:8px">저장 칸(안): <code>npl_signals</code> — 법원 · 사건번호 · 채권자 분류 · 법인 채권자명 · 승계 여부 · 청구금액 · 점수 · 단계 · 근거(어느 응답 칸에서 읽었는지) · 갱신일. 공고형 원천은 <code>npl_notices</code>에 따로 두고 PNU로 경매 물건과 묶습니다.</p>
+</div>
+</section>
+
+<section class="band alt" id="ui">
+<div class="wrap">
+  <h2>4. 화면 — 「원천 › NPL」 한 줄, 그 안에 세 갈래</h2>
+  <p>메가 메뉴 「원천」에 <b>NPL</b> 줄을 더하고, 목록 위 칩으로 「NPL 경매 · 채권 공개매각 · 매각 예비군」을 나눕니다. 물건마다 「판정데스크로 보내기」를 달아 배당 시뮬레이션(채권 매입가 → 예상 배당 → 수익률)으로 바로 이어 줍니다.</p>
+  <div class="mock" aria-label="NPL 목록 화면 예시">
+    <div class="bar"><span class="chip on">NPL 경매 · 확정/유력</span><span class="chip">채권 공개매각</span><span class="chip">매각 예비군</span><span class="chip">채권자: 유동화회사</span><span class="chip">수도권</span></div>
+    <div id="mock"></div>
+  </div>
+  <p class="note" style="margin-top:8px">위 세 줄은 화면 설명용 예시입니다(사건번호 · 기관명 · 금액 모두 가상).</p>
+</div>
+</section>
+
+<section class="band" id="law">
+<div class="wrap">
+  <h2>5. 가드레일 — 「정보 제공」까지만 하고, 매매 연결은 하지 않습니다</h2>
+  <ol class="steps">
+    <li><div><b>대부업법 — 개인은 채권을 직접 살 수 없습니다.</b> 2016년 개정 이후 금융기관 대출채권은 금융위원회에 등록한 매입추심 대부업자 등에만 넘길 수 있고, 2025-07-22 시행 개정으로 대부업 법인 자기자본 기준이 3억 원으로 올랐습니다. 화면에는 「매입 자격 안내」를 붙이고, 개인 투자자에게는 채무인수 · 입찰참가 조건부 등 실무 경로를 설명만 합니다. 정확한 양수 자격 조문은 구현 전 법무 확인이 필요합니다.</div></li>
+    <li><div><b>매수인 매칭 · 수수료 금지.</b> 매도 기관과 매수인을 이어 주고 대가를 받으면 대부중개업 등록 문제가 생깁니다. 「문의」 버튼은 공고 원문 링크로만 보냅니다.</div></li>
+    <li><div><b>유사투자자문 경계.</b> NPL 투자분석은 PG 심사 때 「유사투자자문」으로 읽혀 한동안 잠갔던 영역입니다(2026-11-20 해제). 「추천 · 수익 보장」 문구는 쓰지 않고, 배당 계산은 이용자가 넣은 가정으로 돌리는 계산기로 둡니다.</div></li>
+    <li><div><b>개인정보.</b> 경매 사건의 채무자 · 소유자 이름, 신문 채권양도 공고의 채무자 명단은 저장하지 않습니다. 채권자는 <b>법인명만</b> 저장하고, 자연인 채권자(개인 근저당)는 「개인」으로만 표시합니다. 기존 예보 · 위반건축물 수집기와 같은 원칙입니다.</div></li>
+    <li><div><b>크롤링 범위.</b> 공공 게시판(법원 · 예보 · 금융기관 공지)은 하루 1회 저빈도로 받습니다. 민간 NPL 플랫폼의 물건 목록은 데이터베이스 제작자 권리 · 부정경쟁 소지가 있어 <b>긁지 않고 제휴(API · 링크)</b>로만 받습니다.</div></li>
+  </ol>
+</div>
+</section>
+
+<section class="band alt" id="road">
+<div class="wrap">
+  <h2>6. 로드맵 — 첫 주에 판별 원천이 열리고, 한 달 안에 공고형 원천이 붙습니다</h2>
+  <div class="road">
+    <div class="phase"><b>1주 · 판별(A)</b>
+      <ul><li>사건 상세 응답 칸 진단(<code>detail-shape</code>)을 다시 돌려 채권자 · 청구금액 · 진행 내역 칸 이름 확정</li><li><code>lib/npl/classify.ts</code> + 시험, 사진 작업 응답에서 법인 채권자명만 추출</li><li>기존 물건 전체에 소급 판별 → 확정 · 유력 · 예비 건수 집계</li><li>「원천 › NPL」 줄 노출(0건이면 「수집 준비 중」)</li></ul></div>
+    <div class="phase"><b>1개월 · 공고(B) + 사전(C)</b>
+      <ul><li>법원 회생 · 파산 게시판에서 「부실채권 · 채권 매각」 제목 거르기 + 첨부 판독(발굴 보고서의 회생 · 파산 수집기와 한 몸)</li><li>예보 수집기 켜기(<code>KDIC_LISTINGS=on</code>)</li><li>OpenDART 자산양도 등록 → 유동화회사 · 양도 은행 사전</li><li>판정데스크 연동: 「판정데스크로 보내기」</li></ul></div>
+    <div class="phase"><b>분기 · 넓히기</b>
+      <ul><li>저축은행 79곳 공지 게시판 어댑터(위반건축물 게시판 틀 재사용)</li><li>상호금융 중앙회 · AMC(MG AMCO · 신협 자산관리회사) 설명회 · 공고</li><li>NPL 거래 플랫폼 제휴 협의</li><li>상위 후보만 등기 열람(근저당권 이전 · 확정채권양도)으로 검증</li></ul></div>
+  </div>
+  <p class="note" style="margin-top:16px">조사 한계: 법원 사건 상세 응답의 실제 칸 이름(채권자 · 청구금액)은 이 세션에서 법원 사이트에 닿지 않아 확인하지 못했습니다 — 저장소의 응답 시험 자료는 합성입니다. 저축은행 · 상호금융 게시판의 매각 공고 빈도, NPL 플랫폼의 제휴 조건도 첫 주에 실물로 확인해야 합니다. 판별 건수(전체 경매 중 NPL 비중)는 1주 차 소급 판별 결과로 확정합니다.</p>
+</div>
+</section>
+
+<section class="band" id="ref">
+<div class="wrap">
+  <h2>출처</h2>
+  <ul class="src">
+    <li>수집 코드 <code>exitwise-next/app/api/cron/court-auction-enrich</code> · <code>lib/auction/court-list/case-kind.ts</code>(사건 상세에서 경매종류를 이미 읽음) · <code>detail-shape.ts</code> · <code>app/api/cron/violation-notices</code>(229곳 게시판) · <code>web/npl.exitwise.io</code>(NPL 배당수익률 판정)</li>
+    <li><a href="https://kpmg.com/kr/ko/media/press-releases/2026/07/press-release-08.html">삼정KPMG — NPL 시장 동향과 2026년 하반기 전망(2026-07)</a> · <a href="https://www.heraldk.com/article/2026070817200410176">헤럴드경제 보도</a></li>
+    <li><a href="https://biz.newdaily.co.kr/site/data/html/2026/09/08/2026090800109.html">뉴데일리 — 새마을금고 · 신협 상반기 실적, MG AMCO · 신협 자산관리회사(2026-09)</a></li>
+    <li><a href="https://www.pwc.com/kr/ko/press-room/2026/20260722.html">삼일PwC · MG암코 채권 투자 설명회(2026-07)</a></li>
+    <li><a href="https://www.scourt.go.kr/portal/notice/realestate/RealNoticeView.work?seq_id=36551">대법원 공고 — 부실채권 공개매각 공고(작성 2026-12-03)</a> · <a href="https://www.scourt.go.kr/portal/notice/realestate/RealNoticeList.work">회생 · 파산 부동산 매각 공고 게시판</a></li>
+    <li><a href="https://www.koreadaily.com/article/20261026003036211">엔피엘옥션 부실채권 조회 · 입찰 플랫폼(2026-10)</a> · <a href="https://v.daum.net/v/20250910003854103">NPL 온라인 거래 플랫폼(2025-09)</a></li>
+    <li><a href="https://newstomato.com/ReadNews.aspx?no=1316734">IB토마토 — 자산양도등의등록신청서로 본 은행 NPL 매각(유동화회사 제출 사례)</a> · <a href="https://www.data.go.kr/data/15059587/openapi.do">공공데이터포털 — 금감원 OpenDART</a></li>
+    <li><a href="https://www.fsc.go.kr/po010106/84930">금융위원회 — 대부업법 하위법령 개정(2025-07-22 시행 · 자기자본 요건)</a></li>
+    <li><a href="https://www.dailian.co.kr/news/view/1644309/%EC%A0%80%EC%B6%95%EC%9D%80%ED%96%89-PF-%EB%B6%80%EC%8B%A4-%EC%A0%95%EB%A6%AC-%ED%88%AC%ED%8A%B8%EB%9E%99NPL-2026">데일리안 — 저축은행 NPL 자회사(SB NPL)</a> · <a href="https://news.mtn.co.kr/news-detail/2026063016452394145">MTN — 농협 조합 부실채권 매각(2026-06)</a></li>
+    <li><a href="https://www.asiae.co.kr/en/article/2021122209452247469">하나F&amp;I NPL 담보 자산 매각 정보 시스템 개설(2021-12)</a></li>
+  </ul>
+</div>
+</section>
+
+<script>
+{
+
+const LIFE=[
+ {n:'연체 · 기한이익상실',who:'원채권자(은행 · 저축은행 · 상호금융)',v:0,src:'외부 공개 없음 — 잡을 방법 없음'},
+ {n:'경매 신청(원채권자 명의)',who:'은행 · 금고가 임의경매 신청',v:3,src:'법원경매 · 이미 수집 → <b>매각 예비군</b>으로 표시'},
+ {n:'풀 매각 입찰',who:'은행 → 유암코 · F&amp;I · AMC',v:1,src:'초청 입찰 · 비공개. 사후에 <b>DART 자산양도 등록</b>(풀 단위)'},
+ {n:'개별 재매각',who:'투자사 · 상호금융 · 파산재단 → 대부법인 · 투자자',v:2,src:'<b>부분 공개</b>: 법원 파산재단 공개매각 · 예보 · 기관 공지 · 플랫폼'},
+ {n:'경매 진행(새 채권자 명의 · 승계)',who:'유동화회사 · F&amp;I · 대부법인',v:3,src:'법원경매 사건 상세 → <b>NPL 확정 판별</b>'},
+ {n:'낙찰 · 배당',who:'매수인 · 채권자',v:3,src:'매각 결과 · 이미 수집 → 회수율 학습'}
+];
+const VL=['비공개','사후 집계','부분 공개','공개'];
+document.getElementById('life').innerHTML=LIFE.map((s,i)=>`<li><span class="no v${s.v}">${i+1}</span><div><div class="nm">${s.n}</div><div class="who">${s.who}</div><div class="vis"><span class="bar"><i class="v${s.v}" style="width:${[6,33,66,100][s.v]}%"></i></span><em class="c${s.v}">${VL[s.v]}</em></div><div class="src">${s.src}</div></div></li>`).join('');
+
+const L=[
+ {k:'A',t:'판별 — 이미 받는 데이터에서 NPL을 찾아냅니다',d:'새 사이트 0곳 · 물량의 대부분',c:'b-grn',items:[
+  {id:'A1',p:'1주',name:'경매 채권자 판별',how:'사진 수집이 이미 받는 법원경매 사건 상세 응답(경매종류를 읽는 그 응답)에서 채권자 · 청구금액을 함께 읽어, 채권자가 유동화전문유한회사 · F&amp;I · AMC · 대부법인이면 NPL로 표시합니다. 요청 수는 늘지 않습니다.',cov:'NPL의 출구 대부분 — 담보 NPL은 결국 경매로 회수',risk:'채권자 법인명만 저장 · 자연인은 「개인」'},
+  {id:'A2',p:'1주',name:'채권자 승계 감지',how:'사건 진행 · 문건 내역의 「승계」 기록으로 경매 도중 채권이 팔린 사건을 잡습니다. 원채권자 명의로 시작해 중간에 유동화회사로 바뀐 물건이 여기서만 잡힙니다.',cov:'경매 진행 중 매각된 채권',risk:'사건당 요청 1회 추가 — 유찰 2회 이상 물건만'},
+  {id:'A3',p:'1주',name:'매각 예비군',how:'원채권자가 금융기관 · 임의경매 · 2회 이상 유찰 · 청구금액이 감정가의 70% 이상인 물건. 채권 매각으로 넘어가기 직전 단계라 「채권 매입 협상」 대상입니다.',cov:'금융기관 임의경매 중 장기 유찰분',risk:'추정 표시 명확히 — 「매각 확정 아님」'}
+ ]},
+ {k:'B',t:'공고 — 경매 전 단계 채권 매각을 직접 받습니다',d:'차별화 · 물량은 적음',c:'b-blue',items:[
+  {id:'B1',p:'1개월',name:'법원 「부실채권 공개매각」 공고',how:'대법원 회생 · 파산 공고 게시판에 파산관재인이 올리는 채권 공개매각(예: 2026-12-03 작성 · 2027-01-25 만료 공고). 발굴 보고서의 회생 · 파산 수집기에 제목 거르기(「채권」 · 「NPL」)만 더합니다.',cov:'저축은행 · 신협 · 기업 파산재단 채권',risk:'첨부 PDF에 채무자 실명 — 사건번호 · 관재인 직함만 저장'},
+  {id:'B2',p:'1주',name:'예보 파산재단',how:'이미 있는 예보 매물 수집기(현재 <code>skipped: disabled</code>)를 켭니다. 예보는 파산 금융회사의 부동산과 함께 대출채권도 정리합니다.',cov:'저축은행 파산재단',risk:'낮음 — 공공 API'},
+  {id:'B3',p:'분기',name:'저축은행 · 상호금융 공지 게시판',how:'저축은행 79곳 · 상호금융 중앙회 · 자산관리회사(MG AMCO · 신협 자산관리회사 · 농협자산관리)의 「채권 매각 입찰 공고」 게시판. 위반건축물 229곳 게시판 어댑터 틀을 그대로 씁니다.',cov:'개별 채권 입찰(수율 낮음 · 형식 제각각)',risk:'하루 1회 · robots 확인'},
+  {id:'B4',p:'분기',name:'AMC 투자설명회',how:'MG AMCO · MG신용정보 등이 분기마다 여는 채권 투자 설명회의 대상 자산(PF 부지 · 대형 담보채권). 공지 · 보도로 행사 단위 수집.',cov:'대형 · 기관용 자산',risk:'낮음'}
+ ]},
+ {k:'C',t:'신호 · 제휴 — 정확도를 올리고 빈칸을 메웁니다',d:'단독 원천은 아님',c:'b-org',items:[
+  {id:'C1',p:'1개월',name:'OpenDART 자산양도 등록',how:'자산유동화법 제6조에 따라 유동화회사가 내는 「자산양도등의등록신청서」로 「유동화회사 ↔ 양도 은행 · 금액 · 시점」 사전을 만듭니다. A1에서 채권자명이 사전에 있으면 「○○은행 NPL」로 출처를 표시합니다.',cov:'은행권 풀 매각 거의 전부(풀 단위)',risk:'낮음 — 공시 API(키당 하루 2만 회)'},
+  {id:'C2',p:'분기',name:'등기 근저당권 이전',how:'상위 후보만 등기를 열어 「확정채권양도」 원인의 근저당권 이전을 확인합니다. 등록 자동 갱신 크론이 쓰는 열람 경로를 재사용합니다.',cov:'검증용 · 건당 열람 비용',risk:'비용 — 확정 · 유력 단계만'},
+  {id:'C3',p:'분기',name:'NPL 거래 플랫폼 제휴',how:'엔피엘옥션(2026-10 출시) · 트랜스파머 등 채권 조회 · 입찰 플랫폼. 목록을 긁지 않고 API 또는 「원문 보기」 링크 제휴로 받습니다.',cov:'개별 채권 매물',risk:'수집 금지 · 계약 필요'}
+ ]}
+];
+document.getElementById('layers').innerHTML=L.map(l=>`<div class="layer"><span class="tag ${l.c}">${l.k}</span><h3>${l.t}</h3><p>${l.d}</p></div><div class="cards">${l.items.map(s=>`<article class="card"><h3><span class="tag ${l.c}">${s.id} · ${s.p}</span>${s.name}</h3><dl><dt>방법</dt><dd>${s.how}</dd><dt>잡는 것</dt><dd>${s.cov}</dd><dt>주의</dt><dd>${s.risk}</dd></dl></article>`).join('')}</div>`).join('');
+
+const SC=[
+ ['채권자가 유동화전문유한회사',60],['채권자가 F&amp;I · AMC · 자산관리회사',50],['경매 중 채권자 승계 기록',40],['채권자가 대부법인',35],['채권자가 DART 자산양도 사전에 있음',20],['원채권자 · 2회+ 유찰 · 청구/감정 ≥ 70%',15],['임의경매',10]
+];
+document.getElementById('score').innerHTML=SC.map(r=>`<div class="row"><span>${r[0]}</span><span class="bar"><i style="width:${r[1]}%"></i></span><span class="pt">+${r[1]}</span></div>`).join('');
+
+const M=[
+ {t:'서울 ○○구 아파트 84㎡ · 2026타경1○○○○',d:'채권자 ○○제7차유동화전문유한회사 · 양도 은행 ○○은행(DART) · 2회 유찰',b:[['NPL 확정 · 90','b-grn'],['유동화회사','b-blue'],['판정데스크로 보내기','b-org']],a:'감정 6.1억',m:'최저 3.9억'},
+ {t:'경기 ○○시 근린상가 1층 · 2026타경2○○○○',d:'채권자 ○○에프앤아이 · 경매 중 승계(원채권자 ○○새마을금고)',b:[['NPL 확정 · 100','b-grn'],['채권 승계','b-blue'],['판정데스크로 보내기','b-org']],a:'감정 9.4억',m:'최저 4.6억'},
+ {t:'인천 ○○구 다세대 59㎡ · 2026타경3○○○○',d:'채권자 ○○저축은행 · 임의경매 · 3회 유찰 · 청구/감정 82%',b:[['매각 예비군 · 25','b-org'],['채권 매입 협상 대상','b-blue']],a:'감정 2.3억',m:'최저 0.79억'}
+];
+document.getElementById('mock').innerHTML=M.map(r=>`<div class="item"><div><div class="t">${r.t}</div><div class="d">${r.d}</div></div><div class="px">${r.a}<b>${r.m}</b></div><div class="badges">${r.b.map(x=>`<span class="tag ${x[1]}">${x[0]}</span>`).join('')}</div></div>`).join('');
+
+const btn=document.getElementById('copy');
+btn.addEventListener('click',async()=>{try{await navigator.clipboard.writeText(document.getElementById('code').textContent);btn.textContent='복사됨'}catch(e){btn.textContent='복사 실패 — 직접 선택하세요'}setTimeout(()=>btn.textContent='복사',2000)});
+}
+</script>
+</body>
+</html>
