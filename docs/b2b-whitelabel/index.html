@@ -1,0 +1,474 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>바로옥션 화이트라벨 B2B 제안</title>
+<meta name="claude:search" content="바로옥션 부동산 경공매 분석 플랫폼을 업체별 로고·바닥글·도메인으로 바꿔 B2B로 공급하는 화이트라벨 제안서. 코드 한 벌·배포 한 번으로 모든 업체에 업그레이드가 반영되는 구조, 업체 화면 전환 목업, 업체 관리자 콘솔과 본사 중앙 콘솔 목업, 구현 단계와 요금안, 위험 요소를 담았다. 코발트 블루 바탕의 사내 의사결정 보고서 형식.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Nanum+Gothic:wght@400;700;800&family=IBM+Plex+Sans+KR:wght@600;700&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0a1226);--ink:light-dark(#0d1730,#e6ecfa);--sub:light-dark(#4b5873,#a7b2cb);--line:light-dark(#dbe2ef,#25314f);--blue:light-dark(#0056d2,#6ea4ff);--deep:#0a2f86;--gold:#ffb300;--pale:light-dark(#eef4ff,#101b38);--red:light-dark(#c62828,#ff7b72);--grn:light-dark(#0f7b4f,#5fd39e)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 "Nanum Gothic","Apple SD Gothic Neo","Malgun Gothic",system-ui,sans-serif;overflow-x:clip;word-break:keep-all}
+a{color:var(--blue)}
+.band{padding-block:clamp(28px,4vw,60px);padding-left:max(5vw,16px);padding-right:max(5vw,16px)}
+.wrap{max-width:1240px;margin:0 auto}
+h1,h2,.brandf{font-family:"IBM Plex Sans KR","Nanum Gothic",sans-serif}
+h1{font-size:clamp(30px,4.4vw,48px);line-height:1.1;letter-spacing:-.02em;margin:0 0 14px;text-wrap:balance}
+h2{font-size:clamp(24px,2.8vw,32px);line-height:1.2;margin:0 0 12px;text-wrap:balance}
+h3{font-size:18px;margin:20px 0 8px}
+p{margin:0 0 12px;max-width:72ch}
+.sub{color:var(--sub)}
+.note{font-size:14px;color:var(--sub)}
+code{font-size:.9em;background:var(--pale);padding:1px 5px;border-radius:4px;overflow-wrap:anywhere}
+.scroll,pre{overflow-x:auto}
+html{scroll-padding-top:64px}
+
+/* hero */
+.hero{background:var(--deep);color:#fff}
+.hero .wrap{display:grid;grid-template-columns:minmax(0,.9fr) minmax(0,1.25fr);gap:clamp(22px,3vw,44px);align-items:start}
+.hero .meta{color:#b9cbf3;font-size:14px;margin-bottom:16px}
+.hero h1{color:#fff}
+.verdict{background:#fff;color:#0d1730;border-radius:14px;padding:18px 20px;margin-top:8px}
+.verdict b.v{display:inline-block;background:var(--gold);color:#3a2700;border-radius:999px;padding:2px 12px;font-size:14px;margin-bottom:8px}
+.verdict ul{margin:0;padding-left:20px}
+.verdict li{margin:6px 0}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(6.5em,1fr));gap:12px;margin-top:18px}
+.kpi{border-top:3px solid var(--gold);padding-top:8px}
+.kpi b{display:block;font:700 clamp(24px,3vw,32px)/1.1 "IBM Plex Sans KR",sans-serif;font-variant-numeric:tabular-nums}
+.kpi span{font-size:13px;color:#c8d6f5}
+.switch{display:flex;gap:8px;flex-wrap:wrap;margin:0 0 10px}
+.switch button{font:inherit;font-size:15px;font-weight:700;min-height:44px;padding:0 16px;border-radius:999px;border:1px solid #5a7ccc;background:transparent;color:#fff;cursor:pointer}
+.switch button[aria-pressed=true]{background:#fff;color:var(--deep);border-color:#fff}
+.switch button:focus-visible,.c-form :focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+.cap{font-size:13px;color:#b9cbf3;margin-top:8px}
+
+/* browser mockup */
+.win{--t:#0056d2;--a:#ffb300;background:#fff;color:#16213a;border-radius:12px;overflow:hidden;box-shadow:0 18px 40px rgba(0,0,0,.28);font-size:13px;line-height:1.45}
+.win .bar{display:flex;align-items:center;gap:6px;background:#e9edf3;padding:8px 10px}
+.win .bar i{width:10px;height:10px;border-radius:50%;background:#c3cad6;flex:none}
+.win .url{flex:1;background:#fff;border-radius:6px;padding:3px 10px;color:#3b475e;font-size:12.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-left:6px}
+.tb{display:flex;align-items:center;gap:10px;padding:10px 14px;border-bottom:1px solid #e3e8f0;flex-wrap:wrap}
+.mk{width:30px;height:30px;border-radius:8px;display:grid;place-items:center;color:#fff;font:700 16px "IBM Plex Sans KR",sans-serif;background:linear-gradient(135deg,color-mix(in srgb,var(--t) 70%,#000),var(--t) 55%,color-mix(in srgb,var(--t) 55%,#fff));position:relative;flex:none}
+.mk::after{content:"";position:absolute;right:4px;top:4px;width:7px;height:7px;border-top:2.5px solid var(--a);border-right:2.5px solid var(--a)}
+.lg{display:flex;flex-direction:column;line-height:1.1}
+.lg b{font:700 15px "IBM Plex Sans KR",sans-serif;color:var(--t)}
+.lg small{font-size:9.5px;letter-spacing:.08em;color:#7a869c}
+.tb nav{display:flex;gap:12px;margin-left:auto;flex-wrap:wrap;font-weight:700;color:#33405a}
+.tb nav span:first-child{color:var(--t)}
+.hs{background:linear-gradient(120deg,color-mix(in srgb,var(--t) 92%,#000),color-mix(in srgb,var(--t) 70%,#6fb6ff));color:#fff;padding:16px 14px}
+.hs h4{margin:0 0 8px;font:700 17px/1.3 "IBM Plex Sans KR",sans-serif}
+.sb{display:flex;background:#fff;border-radius:8px;overflow:hidden;color:#7a869c}
+.sb em{flex:1;font-style:normal;padding:8px 10px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.sb b{background:var(--a);color:#2b1e00;padding:8px 14px;flex:none}
+.chips{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}
+.chips span{background:rgba(255,255,255,.18);border-radius:999px;padding:2px 9px;font-size:12px}
+.its{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(150px,100%),1fr));gap:8px;padding:12px 14px;background:#f6f8fb}
+.it{background:#fff;border:1px solid #e3e8f0;border-radius:8px;padding:8px 10px}
+.it b{display:block;font-size:13px}
+.it .pr{font-variant-numeric:tabular-nums;color:#4b5873;font-size:12px}
+.it .tg{display:inline-block;margin-top:4px;font-size:11.5px;font-weight:700;color:var(--t);background:color-mix(in srgb,var(--t) 10%,#fff);border-radius:4px;padding:1px 6px}
+.ft{padding:10px 14px;background:#eef1f6;color:#5a667d;font-size:11.5px}
+.ft b{color:#2a3550}
+.ft .pw{display:block;margin-top:3px;color:#8a95a9}
+
+nav.toc{display:flex;gap:18px;white-space:nowrap;overflow-x:auto;padding:12px max(5vw,16px);border-bottom:1px solid var(--line);background:var(--bg);font-size:15px}
+nav.toc a{flex:none;text-decoration:none;color:var(--ink);font-weight:700}
+nav.toc a:hover{color:var(--blue)}
+@media(min-width:900px){nav.toc{position:sticky;top:0;z-index:5}}
+.alt{background:var(--pale)}
+
+/* architecture */
+.arch{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1.2fr) auto minmax(0,1fr);gap:10px;align-items:stretch;margin-top:14px}
+.col{display:grid;gap:8px;align-content:start}
+.box{border:1px solid var(--line);background:var(--bg);border-radius:10px;padding:10px 12px;font-size:14.5px}
+.box b{display:block}
+.box.key{border:2px solid var(--blue)}
+.box.gold{border:2px solid var(--gold)}
+.arr{display:grid;place-items:center;color:var(--blue);font-size:26px;font-weight:800}
+.lbl{font-size:13px;color:var(--sub);font-weight:700;margin-bottom:2px}
+@media(max-width:860px){.arch{grid-template-columns:minmax(0,1fr)}.arr{transform:rotate(90deg);height:28px}}
+
+table{border-collapse:collapse;width:100%;font-size:15px}
+th,td{text-align:left;vertical-align:top;padding:9px 10px;border-bottom:1px solid var(--line)}
+th{font-size:13px;color:var(--sub);font-weight:700;border-bottom:2px solid var(--ink)}
+td.n{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+.ok{color:var(--grn);font-weight:800}.mid{color:#d97706;font-weight:800}.bad{color:var(--red);font-weight:800}
+
+.layers{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:14px}
+.layer{border-radius:12px;padding:16px 18px;border:1px solid var(--line);background:var(--bg)}
+.layer h3{margin:0 0 6px}
+.layer ul{margin:6px 0 0;padding-left:18px}
+.layer.l1{border-top:5px solid var(--blue)}.layer.l2{border-top:5px solid var(--gold)}.layer.l3{border-top:5px solid var(--red)}
+
+/* consoles */
+.duo{display:grid;grid-template-columns:minmax(0,.85fr) minmax(0,1.15fr);gap:20px;align-items:start}
+@media(max-width:900px){.duo,.hero .wrap{grid-template-columns:minmax(0,1fr)}}
+.c-form{border:1px solid var(--line);border-radius:12px;background:var(--bg);overflow:hidden}
+.c-head{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:12px 16px;background:var(--ink);color:var(--bg);font-weight:800}
+.c-head small{font-weight:400;opacity:.8}
+.c-body{padding:14px 16px;display:grid;gap:12px}
+.c-body label{display:grid;gap:4px;font-size:14px;font-weight:700}
+.c-body input[type=text],.c-body select{font:inherit;font-size:16px;min-height:44px;padding:6px 10px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink);width:100%}
+.c-body input[type=color]{width:64px;height:44px;border:1px solid var(--line);border-radius:8px;background:var(--bg);padding:2px}
+.row2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px}
+.tog{display:flex;flex-wrap:wrap;gap:8px}
+.tog label{display:flex;align-items:center;gap:6px;font-weight:400;border:1px solid var(--line);border-radius:999px;padding:0 12px;min-height:40px;cursor:pointer}
+.tog input{width:18px;height:18px}
+.dns{font-size:13.5px;border:1px dashed var(--line);border-radius:8px;padding:8px 10px;color:var(--sub)}
+.dns b{color:var(--grn)}
+.st{display:inline-block;font-size:12.5px;font-weight:800;border-radius:999px;padding:1px 9px;color:#fff;white-space:nowrap}
+.st.on{background:#0f7b4f}.st.pi{background:#d97706}.st.of{background:#8a95a9}
+.ver{font-variant-numeric:tabular-nums}
+.ring{display:flex;gap:4px}
+.ring i{width:22px;height:8px;border-radius:3px;background:var(--line)}
+.ring i.f{background:var(--blue)}
+
+/* flow */
+.flow{list-style:none;padding:0;margin:14px 0 0;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,190px),1fr));gap:10px;counter-reset:s}
+.flow li{counter-increment:s;border:1px solid var(--line);border-radius:12px;padding:12px 14px;background:var(--bg);position:relative}
+.flow li::before{content:counter(s);display:grid;place-items:center;width:28px;height:28px;border-radius:50%;background:var(--blue);color:#fff;font-weight:800;margin-bottom:6px}
+.flow li b{display:block}
+.keep{margin-top:12px;border-left:4px solid var(--gold);padding:8px 14px;background:var(--bg)}
+
+.road{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,270px),1fr));gap:14px}
+.ph{border-top:4px solid var(--blue);padding-top:10px}
+.ph h3{margin:0 0 2px}
+.ph .wk{font-size:13px;color:var(--sub);font-weight:700}
+.ph ul{padding-left:18px;margin:8px 0 0;font-size:15px}
+.ph li{margin:5px 0}
+.bars{display:grid;gap:6px;margin-top:16px}
+.bars div{display:grid;grid-template-columns:8.5em minmax(0,1fr);gap:10px;align-items:center;font-size:14px}
+.bars span{display:block;height:16px;border-radius:4px;background:var(--blue)}
+.bars span em{display:block;height:100%}
+
+.price{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,250px),1fr));gap:14px}
+.pc{border:1px solid var(--line);border-radius:12px;padding:16px 18px;background:var(--bg)}
+.pc.rec{border:2px solid var(--blue)}
+.pc h3{margin:0}
+.pc .amt{font:700 26px/1.2 "IBM Plex Sans KR",sans-serif;margin:6px 0 2px;font-variant-numeric:tabular-nums}
+.pc ul{padding-left:18px;margin:8px 0 0;font-size:15px}
+.risk{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,330px),1fr));gap:12px}
+.rk{border:1px solid var(--line);border-radius:12px;padding:14px 16px;background:var(--bg)}
+.rk h3{margin:0 0 4px;font-size:17px}
+.next{background:var(--deep);color:#fff}
+.next h2{color:#fff}
+.next li{margin:8px 0}
+@media(max-width:600px){table{font-size:13px}th,td{padding:6px 4px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:7.5em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7em;margin-inline-start:-7.5em;color:var(--sub);white-space:normal}.stack td:empty{display:none}.row2{grid-template-columns:minmax(0,1fr)}}
+</style>
+<script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+</head>
+<body>
+
+<header class="band hero">
+ <div class="wrap">
+  <div>
+   <div class="meta">바로옥션 B2B 화이트라벨 검토 · 2026-12-17 · 운영 코드(<code style="background:#173f9e;color:#fff">web/apx.exitwise.io</code> · <code style="background:#173f9e;color:#fff">exitwise-next</code>)와 Vercel 설정 대조</div>
+   <h1>바로옥션은 코드 한 벌로 여러 업체에 팔 수 있습니다</h1>
+   <div class="verdict">
+    <b class="v">결론 · 가능 — 5~7주</b>
+    <ul>
+     <li><b>새로 만들 엔진이 없습니다.</b> ExitWise 본진이 이미 운영 중인 화이트라벨 B2B 장치(업체 · 도메인 · 브랜딩 · 요금 · 청구 · 거래처 콘솔)를 바로옥션이 함께 쓰게 하면 됩니다.</li>
+     <li><b>업체마다 사본을 만들지 않습니다.</b> 모든 업체 주소가 Vercel 프로젝트 하나(<code>apx-exitwise-io</code>)를 가리키고, 접속 주소를 보고 로고 · 색 · 바닥글을 바꿔 그립니다. 그래서 한 번 배포하면 모든 업체에 동시에 반영됩니다.</li>
+     <li><b>막는 것은 하드코딩 하나입니다.</b> 화면 코드에 「바로옥션」이 120곳, 도메인이 28곳 박혀 있습니다. 이것을 「접속 주소 → 업체 설정」 한 층으로 바꾸는 일이 작업의 절반입니다.</li>
+    </ul>
+   </div>
+   <div class="kpis">
+    <div class="kpi"><b>1</b><span>Vercel 프로젝트 · 배포</span></div>
+    <div class="kpi"><b>4</b><span>재사용할 본진 업체 표</span></div>
+    <div class="kpi"><b>120</b><span>화면 속 브랜드 글자</span></div>
+    <div class="kpi"><b>28</b><span>코드 속 도메인 글자</span></div>
+   </div>
+  </div>
+  <div>
+   <div class="switch" role="group" aria-label="업체 화면 전환">
+    <button type="button" id="sw-baro" aria-pressed="true">바로옥션 (본사)</button>
+    <button type="button" id="sw-maru" aria-pressed="false">마루경매스쿨</button>
+    <button type="button" id="sw-saesol" aria-pressed="false">새솔 경매센터</button>
+   </div>
+   <div id="hero-shot"></div>
+   <p class="cap">같은 코드 · 같은 배포 · 다른 주소. 로고, 대표색, 메뉴 구성, 바닥글 운영사, 「기술 제공」 표기만 업체 설정에서 옵니다. 마루경매스쿨 · 새솔 경매센터는 가상 업체, 화면 속 물건은 예시입니다.</p>
+  </div>
+ </div>
+</header>
+
+<nav class="toc" aria-label="목차">
+ <a href="#why">1. 판단 근거</a><a href="#arch">2. 구조</a><a href="#layers">3. 바꿀 수 있는 것</a><a href="#console">4. 업체 콘솔 목업</a><a href="#hq">5. 본사 콘솔 목업</a><a href="#upgrade">6. 중앙 업그레이드</a><a href="#road">7. 구현 단계</a><a href="#price">8. 상품 · 요금</a><a href="#risk">9. 선결 과제</a>
+</nav>
+
+<section class="band" id="why">
+ <div class="wrap">
+  <h2>1. 필요한 부품의 대부분은 이미 운영 중입니다</h2>
+  <p>바로옥션 앱은 데이터 · 로그인 · 요금 판정을 본진(www.exitwise.io)에 맡기는 얇은 앱입니다. 본진에는 <code>xwise.net</code> 고객사들을 돌리는 화이트라벨 장치가 있습니다. 둘을 잇는 것이 이번 일의 본질입니다.</p>
+  <div class="scroll">
+  <table class="stack">
+   <thead><tr><th>부품</th><th>지금 상태(실측)</th><th>바로옥션 B2B에 필요한 일</th><th>난이도</th></tr></thead>
+   <tbody id="why-rows"></tbody>
+  </table>
+  </div>
+  <p class="note">실측: 2026-12-17 <code>exitwise.io</code> 저장소 최신 커밋 기준 grep, Vercel 프로젝트 도메인 목록 조회. 「120곳」은 주석을 뺀 화면 코드 줄 수이며 절반가량이 약관 · 처리방침 · 환불정책 본문입니다.</p>
+ </div>
+</section>
+
+<section class="band alt" id="arch">
+ <div class="wrap">
+  <h2>2. 주소 여러 개, 코드 하나, 설정은 DB에</h2>
+  <p>업체 설정을 코드가 아니라 DB 행으로 둡니다. 배포가 바꾸는 것은 코드뿐이라, 업그레이드가 업체 로고나 약관을 덮어쓸 일이 없습니다.</p>
+  <div class="arch">
+   <div class="col">
+    <div class="lbl">접속 주소</div>
+    <div class="box"><b>baroauction.com</b>본사 · 바로옥션 브랜드</div>
+    <div class="box"><b>maru.baroauction.com</b>코브랜드 · 와일드카드라 추가 작업 없음</div>
+    <div class="box"><b>auction.업체도메인.kr</b>화이트라벨 · 업체가 CNAME 한 줄</div>
+   </div>
+   <div class="arr" aria-hidden="true">→</div>
+   <div class="col">
+    <div class="lbl">Vercel 프로젝트 하나 · apx-exitwise-io</div>
+    <div class="box key"><b>proxy.ts · 호스트 해석</b>접속 주소 → <code>tenant_domains</code> → 업체 id (5분 캐시 · 본진 <code>lib/tenant/resolve.ts</code> 방식)</div>
+    <div class="box key"><b>공통 화면 코드</b>물건 찾기 · 지도 · 출구분석 · 위반건축물 · 컨설팅 의뢰 · IM 인계</div>
+    <div class="box gold"><b>업체 설정(DB)</b>로고 · 서비스명 · 색 · 바닥글 · 메뉴 스위치 · 약관 변수 · 기능 롤아웃 단계</div>
+   </div>
+   <div class="arr" aria-hidden="true">→</div>
+   <div class="col">
+    <div class="lbl">공통 기반(그대로)</div>
+    <div class="box"><b>ExitWise 플랫폼 API</b>경매 · 공매 · 예보 물건, 실거래, 규제, 지적도 — 모든 업체가 같은 데이터</div>
+    <div class="box"><b>Supabase 인증 · SSO</b>회원은 업체에 귀속(<code>tenant_members</code>) · 관심 · 의뢰서는 업체 경계로 분리</div>
+    <div class="box"><b>B2B 청구</b>표준 요금 · 청구서 · 카드 자동결제 레일 재사용</div>
+   </div>
+  </div>
+ </div>
+</section>
+
+<section class="band" id="layers">
+ <div class="wrap">
+  <h2>3. 업체가 바꿀 수 있는 것과 못 바꾸는 것을 먼저 정합니다</h2>
+  <p>업그레이드가 모두에게 반영되려면 「업체가 손댈 수 있는 칸」을 좁고 분명하게 둬야 합니다. 화면 구조나 계산 로직을 업체별로 바꾸기 시작하면 그 순간 사본이 되고, 중앙 업그레이드가 깨집니다.</p>
+  <div class="layers">
+   <div class="layer l1"><h3>브랜드 — 모든 등급</h3><ul><li>로고(마크 · 글자 로고), 탭 아이콘, 링크 미리보기 그림 자동 생성</li><li>서비스명 · 영문명 · 한 줄 소개</li><li>대표색 1 · 강조색 1 (명도 대비 자동 보정)</li><li>바닥글 운영사 · 사업자 정보 · 문의처</li><li>접속 도메인</li></ul></div>
+   <div class="layer l2"><h3>구성 — 화이트라벨 이상</h3><ul><li>메뉴 스위치: 지도 · 위반건축물 · 컨설팅 의뢰 · IM 인계 · 레시피</li><li>기본 지역(예: 부산 업체는 부산 · 경남 먼저)</li><li>첫 화면 문구 · 상담 연결 대상(업체 자기 상담 창구)</li><li>「기술 제공 ExitWise」 표기 숨김(엔터프라이즈)</li></ul></div>
+   <div class="layer l3"><h3>잠금 — 누구도 못 바꿈</h3><ul><li>화면 구조 · 분석 계산(출구 경로 · 입찰 상한 · 세후 수익)</li><li>원천 데이터와 출처 표기</li><li>약관 · 처리방침의 조항 구조(업체 이름 · 사업자 칸만 변수)</li><li>금지 낱말 규칙(보장 · 확정 수익 등) — 업체가 입력한 문구도 같은 검사</li></ul></div>
+  </div>
+ </div>
+</section>
+
+<section class="band alt" id="console">
+ <div class="wrap">
+  <h2>4. 업체 관리자 콘솔 — 칸을 바꾸면 화면이 바로 바뀝니다</h2>
+  <p>본진 거래처 콘솔 <code>/manage</code>에 「바로옥션」 탭을 더하는 모양입니다. 왼쪽 칸을 직접 바꿔 보세요. 저장은 DB 한 행이고, 배포가 필요 없습니다.</p>
+  <div class="duo">
+   <form class="c-form" id="c-form" autocomplete="off">
+    <div class="c-head"><span>바로옥션 · 브랜드 설정</span><small>마루경매스쿨 · 관리자</small></div>
+    <div class="c-body">
+     <div class="row2">
+      <label for="c-name">서비스명<input type="text" id="c-name" value="마루경매스쿨"></label>
+      <label for="c-en">영문 표기<input type="text" id="c-en" value="MARU AUCTION SCHOOL"></label>
+     </div>
+     <div class="row2">
+      <label for="c-color">대표색<input type="color" id="c-color" value="#0f7b5f"></label>
+      <label for="c-accent">강조색<input type="color" id="c-accent" value="#f2b705"></label>
+     </div>
+     <label for="c-op">바닥글 운영사<input type="text" id="c-op" value="(주)마루에듀"></label>
+     <label for="c-domain">접속 도메인<input type="text" id="c-domain" value="auction.maru-edu.kr"></label>
+     <div class="dns" id="c-dns"></div>
+     <div><div style="font-size:14px;font-weight:700;margin-bottom:6px">메뉴</div>
+      <div class="tog">
+       <label for="m-map"><input type="checkbox" id="m-map" checked>지도</label>
+       <label for="m-viol"><input type="checkbox" id="m-viol" checked>위반건축물</label>
+       <label for="m-con"><input type="checkbox" id="m-con">컨설팅 의뢰</label>
+       <label for="m-im"><input type="checkbox" id="m-im" checked>IM 인계</label>
+      </div>
+     </div>
+     <label for="c-pw">기술 제공 표기<select id="c-pw"><option value="small">작게 표시 (화이트라벨)</option><option value="co">「바로옥션 제공」 (코브랜드)</option><option value="none">숨김 (엔터프라이즈)</option></select></label>
+    </div>
+   </form>
+   <div>
+    <div id="c-preview"></div>
+    <p class="note" style="margin-top:8px">미리보기는 실제 화면과 같은 렌더 함수에서 나옵니다. 로고 파일을 올리지 않으면 서비스명 첫 글자로 마크를 자동 생성합니다.</p>
+   </div>
+  </div>
+ </div>
+</section>
+
+<section class="band" id="hq">
+ <div class="wrap">
+  <h2>5. 본사 중앙 콘솔 — 업체 목록, 버전, 롤아웃, 청구를 한 표에서</h2>
+  <p>모든 업체가 같은 버전을 씁니다. 다른 것은 「새 기능 스위치를 어느 업체에 먼저 켰나」뿐입니다. 본진 <code>/admin/b2b</code>에 제품 칸(<code>app = 'apx'</code>)을 더해 같은 화면에서 봅니다.</p>
+  <div class="c-form">
+   <div class="c-head"><span>B2B 업체 · 바로옥션</span><small>현재 배포 v2026.12.17-3 · 모든 업체 동일</small></div>
+   <div class="scroll" style="padding:4px 8px 10px">
+    <table class="stack">
+     <thead><tr><th>업체</th><th>주소</th><th>등급</th><th>상태</th><th>새 기능 「입찰 상한 v2」</th><th>회원</th><th>이번 달 청구</th></tr></thead>
+     <tbody id="hq-rows"></tbody>
+    </table>
+   </div>
+  </div>
+  <p class="note">업체 · 회원 수 · 금액은 화면 설명용 예시입니다. 금액은 아래 8절 제안 요금(부가세 별도)을 따릅니다.</p>
+ </div>
+</section>
+
+<section class="band alt" id="upgrade">
+ <div class="wrap">
+  <h2>6. 중앙 업그레이드 — 푸시 한 번, 순서는 스위치로</h2>
+  <p>모든 업체가 같은 배포를 쓰므로 「반영」 자체는 자동입니다. 남는 문제는 위험 관리라서, 새 기능은 스위치(본진 <code>tenant_app_settings</code> 방식)로 단계적으로 켭니다.</p>
+  <ol class="flow">
+   <li><b>main 에 푸시</b>바로옥션 폴더만 바뀌면 바로옥션 프로젝트만 빌드(<code>ignore-build.sh</code> 그대로)</li>
+   <li><b>빌드 관문</b>기존 시험 + 새 검사 「화면 코드에 브랜드 글자 · 도메인 하드코딩 금지」</li>
+   <li><b>본사 먼저</b>새 기능 스위치는 꺼진 채 배포 → baroauction.com 에서만 켜고 확인</li>
+   <li><b>파일럿 업체</b>콘솔에서 2~3곳에 켬 · 오류 · 사용량 관찰</li>
+   <li><b>전체</b>나머지 업체 일괄 켬 → 일정 기간 뒤 스위치 코드 제거</li>
+  </ol>
+  <div class="keep"><b>업그레이드가 건드리지 않는 것:</b> 업체 로고 · 색 · 바닥글 · 메뉴 스위치 · 도메인 · 회원 · 관심 목록. 전부 DB 행이라 코드 배포와 무관합니다. 약관 개정만 예외로, 중앙 템플릿을 고치면 업체별로 시행일 · 30일 공지를 거칩니다(바로옥션이 이미 쓰는 판 관리 <code>existingMembersFrom</code> 그대로).</div>
+ </div>
+</section>
+
+<section class="band" id="road">
+ <div class="wrap">
+  <h2>7. 구현은 네 단계, 첫 파일럿은 3주 차에 가능합니다</h2>
+  <div class="road" id="road-cards"></div>
+  <div class="bars" id="road-bars" aria-label="단계별 기간"></div>
+  <p class="note" style="margin-top:10px">기간은 개발자 1명 + Claude Code 기준 추정입니다. 1 · 2단계만 끝나도 <code>업체.baroauction.com</code> 코브랜드 파일럿은 열 수 있습니다. 3단계(회원 경계) 전에는 한 업체 회원이 다른 업체 주소로 로그인할 수 있으므로 유료 계약은 3단계 뒤에 받습니다.</p>
+ </div>
+</section>
+
+<section class="band alt" id="price">
+ <div class="wrap">
+  <h2>8. 상품은 세 등급 — 본진 B2B 표준 요금에 맞춥니다</h2>
+  <p>본진 B2B 표준(월 900,000원 · 셋업 700,000원)과 같은 축을 쓰면 청구서 · 카드 레일 · 리셀러 커미션을 그대로 탑니다. 월 900,000원은 부가세 포함 990,000원으로 카드 건당 한도 100만 원 안에 들어갑니다.</p>
+  <div class="price" id="price-cards"></div>
+  <p class="note" style="margin-top:10px">금액은 제안값(부가세 별도)입니다. 예시: 화이트라벨 10곳이면 월 900만 원 · 연 1.08억 원 + 셋업 700만 원.</p>
+ </div>
+</section>
+
+<section class="band" id="risk">
+ <div class="wrap">
+  <h2>9. 코드보다 먼저 풀어야 할 여섯 가지</h2>
+  <div class="risk" id="risk-cards"></div>
+ </div>
+</section>
+
+<section class="band next">
+ <div class="wrap">
+  <h2>다음 결정</h2>
+  <ul>
+   <li><b>판매 주체:</b> B2B 계약을 (주)엔비트코리아가 직접 맺을지, (주)바로세움터가 재판매할지 정해야 약관 · 사용권계약 · 커미션 구조가 정해집니다.</li>
+   <li><b>첫 파일럿:</b> 경매 교육 · 컨설팅 업체 한 곳을 코브랜드(<code>업체.baroauction.com</code>)로 받으면 1 · 2단계(약 3주)만으로 시장 반응을 볼 수 있습니다.</li>
+  </ul>
+  <p style="color:#c8d6f5;margin-top:14px">진행을 정하면 1단계(브랜드 한 층)부터 <code>exitwise.io</code> 저장소에 바로 착수할 수 있습니다.</p>
+ </div>
+</section>
+
+<script>
+{
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const ITEMS=[
+ {t:'서울 강동구 근린상가 1층',p:'감정 12.4억 · 최저 7.9억(64%)',g:'임대 보유'},
+ {t:'경기 양평군 임야 3,214㎡',p:'감정 5.1억 · 최저 2.5억(49%)',g:'개발 가치'},
+ {t:'인천 미추홀구 다세대',p:'감정 2.3억 · 최저 1.6억(70%)',g:'공공 보상'}
+];
+const MENUS={map:'지도',viol:'위반건축물',con:'컨설팅 의뢰',im:'IM 인계'};
+const T={
+ baro:{name:'바로옥션',en:'BARO AUCTION',color:'#0056d2',accent:'#ffb300',domain:'baroauction.com',op:'(주)바로세움터',hero:'땅이 나갈 길을 먼저 봅니다',menus:['map','viol','con','im'],pw:'self',user:'운영자'},
+ maru:{name:'마루경매스쿨',en:'MARU AUCTION SCHOOL',color:'#0f7b5f',accent:'#f2b705',domain:'auction.maru-edu.kr',op:'(주)마루에듀',hero:'수강생 실전 물건 분석실',menus:['map','viol','im'],pw:'small',user:'수강생'},
+ saesol:{name:'새솔 경매센터',en:'SAESOL AUCTION',color:'#7a1f3d',accent:'#d4a72c',domain:'saesol.baroauction.com',op:'새솔자산컨설팅',hero:'새솔 고객 전용 물건 리포트',menus:['map','con'],pw:'co',user:'고객'}
+};
+const pwText=t=>t.pw==='small'?'기술 제공 ExitWise':t.pw==='co'?'바로옥션 제공 · 기술 제공 ExitWise':t.pw==='none'?'':'기술 제공 (주)엔비트코리아 · ExitWise';
+const shot=t=>{
+ const nav=['물건 찾기',...t.menus.map(m=>MENUS[m])];
+ const mark=esc((t.name||'?').trim().charAt(0)||'?');
+ const pw=pwText(t);
+ return `<div class="win" style="--t:${esc(t.color)};--a:${esc(t.accent)}">
+ <div class="bar"><i></i><i></i><i></i><span class="url">https://${esc(t.domain)}</span></div>
+ <div class="tb"><span class="mk">${mark}</span><span class="lg"><b>${esc(t.name)}</b><small>${esc(t.en)}</small></span><nav>${nav.map(n=>`<span>${esc(n)}</span>`).join('')}</nav></div>
+ <div class="hs"><h4>${esc(t.hero||t.name+' 물건 분석')}</h4><div class="sb"><em>주소 · 사건번호 · 필지로 찾기</em><b>검색</b></div><div class="chips"><span>상가</span><span>토지 · 임야</span><span>주거</span><span>최저가 70% 이하</span></div></div>
+ <div class="its">${ITEMS.map(i=>`<div class="it"><b>${esc(i.t)}</b><span class="pr">${esc(i.p)}</span><br><span class="tg">출구 · ${esc(i.g)}</span></div>`).join('')}</div>
+ <div class="ft"><b>${esc(t.name)}</b> · 운영 ${esc(t.op)} · 문의 help@${esc(t.domain.replace(/^(auction|www)\./,''))}${pw?`<span class="pw">${esc(pw)}</span>`:''}</div>
+</div>`;
+};
+
+/* hero switcher */
+const hero=document.getElementById('hero-shot');
+const ids=['baro','maru','saesol'];
+const pick=k=>{hero.innerHTML=shot(T[k]);ids.forEach(i=>document.getElementById('sw-'+i).setAttribute('aria-pressed',String(i===k)))};
+ids.forEach(i=>document.getElementById('sw-'+i).addEventListener('click',()=>pick(i)));
+pick('baro');
+
+/* why table */
+const WHY=[
+ ['업체 · 도메인 표','본진 <code>tenants</code> · <code>tenant_domains</code> · <code>tenant_branding</code> · <code>tenant_members</code> 운영 중','<code>tenant_domains</code> 에 제품 칸 <code>app</code>(im · apx) 추가, 바로옥션 전용 문구는 별도 행','<span class="ok">낮음</span>'],
+ ['접속 주소 → 업체 해석','본진 <code>lib/tenant/resolve.ts</code>(5분 캐시 · 미등록 주소는 기본 브랜드로)','바로옥션 <code>proxy.ts</code> 와 레이아웃에 같은 함수. 지금은 「WL 판정은 본진 몫」이라 비워 둠','<span class="ok">낮음</span>'],
+ ['브랜드 정본','<code>lib/apx/brand.ts</code> 상수 4개 · 20개 파일이 읽음','상수 → <code>getApxBrand()</code> 서버 함수. 기본값은 지금의 바로옥션','<span class="ok">낮음</span>'],
+ ['화면 속 브랜드 글자','「바로옥션」 120곳(약관 · 처리방침 · 환불 약 60곳) · <code>baroauction.com</code> 28곳','변수로 치환 + 재발 막는 빌드 검사','<span class="mid">중간</span>'],
+ ['로고 · 아이콘','<code>BrandMark.tsx</code> 고정 SVG · <code>icon.svg</code> · <code>apple-icon.png</code> 정적 파일','업체 로고 이미지 우선, 없으면 첫 글자 마크 생성. 아이콘은 <code>app/icon.tsx</code> 동적','<span class="ok">낮음</span>'],
+ ['운영사 · 바닥글','<code>partners.ts</code> 에 (주)바로세움터 고정','업체 사업자 정보를 DB에서. 기술 제공 표기는 등급 스위치','<span class="ok">낮음</span>'],
+ ['도메인 연결','Vercel 도메인 4개 수동 등록. <code>baroauction.com</code> 은 Vercel DNS라 와일드카드 가능','코브랜드 = <code>*.baroauction.com</code> 한 번 등록. 자체 도메인 = Vercel 도메인 API로 개통 때 자동 추가','<span class="ok">낮음</span>'],
+ ['로그인 이어받기','<code>SSO_TARGET_HOSTS</code> 에 주소 3개 고정','고정 목록 → <code>tenant_domains</code> 조회(본진 relay도 같은 목록)','<span class="mid">중간</span>'],
+ ['카카오 지도 키','바로옥션은 콘솔에 baroauction.com 등록. 본진은 <code>kakao_key_slot</code> 으로 키를 나눠 씀','본진 키 슬롯 방식 재사용(키 하나에 등록할 수 있는 도메인 수에 한도가 있음)','<span class="mid">중간</span>'],
+ ['회원 · 저장 데이터 경계','<code>apx_watch</code> · <code>apx_clients</code> · <code>apx_alerts</code> 가 <code>owner_id</code> 로만 거름','가입 때 업체 귀속, 세 표에 업체 칸, 관문 <code>account-route.ts</code> 에서 업체 일치 확인','<span class="bad">높음</span>'],
+ ['요금 · 청구 · 개통','본진 B2B 표준 요금 · 청구서 · 카드 자동결제 · <code>provision.ts</code> 운영 중','개통에 제품 <code>apx</code> 추가, 청구는 그대로','<span class="ok">낮음</span>']
+];
+document.getElementById('why-rows').innerHTML=WHY.map(r=>`<tr>${r.map(c=>`<td>${c}</td>`).join('')}</tr>`).join('');
+
+/* console */
+const $=i=>document.getElementById(i);
+const draw=()=>{
+ const menus=Object.keys(MENUS).filter(k=>$('m-'+k).checked);
+ const dom=$('c-domain').value.trim().toLowerCase()||'auction.example.kr';
+ const t={name:$('c-name').value||'서비스명',en:$('c-en').value,color:$('c-color').value,accent:$('c-accent').value,domain:dom,op:$('c-op').value,hero:'',menus,pw:$('c-pw').value};
+ $('c-preview').innerHTML=shot(t);
+ const co=/\.baroauction\.com$/.test(dom);
+ $('c-dns').innerHTML=co?`<b>연결됨</b> · <code>${esc(dom)}</code> 은 와일드카드 주소라 DNS 작업이 필요 없습니다.`:`DNS에 한 줄 추가: <code>${esc(dom.split('.')[0])}</code> CNAME <code>cname.vercel-dns.com</code> → 확인되면 <b>자동 개통</b>(인증서 포함)`;
+};
+$('c-form').addEventListener('input',draw);
+$('c-form').addEventListener('change',draw);
+$('c-form').addEventListener('submit',e=>e.preventDefault());
+draw();
+
+/* hq table */
+const HQ=[
+ ['바로옥션(본사)','baroauction.com','본사','on','f5','1,248','—'],
+ ['마루경매스쿨','auction.maru-edu.kr','화이트라벨','on','f2','312','900,000원'],
+ ['새솔 경매센터','saesol.baroauction.com','코브랜드','on','f2','86','400,000원'],
+ ['한결부동산그룹(가맹 14곳)','auction.hangyeol-re.kr','엔터프라이즈','on','f0','1,020','별도 협의'],
+ ['도담법무사사무소','dodam.baroauction.com','코브랜드','pi','f0','—','셋업 500,000원']
+];
+const stTx={on:'<span class="st on">운영</span>',pi:'<span class="st pi">개통 중</span>',of:'<span class="st of">정지</span>'};
+const ring=f=>{const n=+f.slice(1);return `<span class="ring" title="${n?'켜짐':'꺼짐'}">${[1,2,3,4,5].map(i=>`<i class="${i<=n?'f':''}"></i>`).join('')}</span>${n===5?' 본사 확인':n?' 파일럿 켬':' 대기'}`};
+document.getElementById('hq-rows').innerHTML=HQ.map(r=>`<tr><td><b>${r[0]}</b></td><td><code>${r[1]}</code></td><td>${r[2]}</td><td>${stTx[r[3]]}</td><td>${ring(r[4])}</td><td class="n">${r[5]}</td><td class="n">${r[6]}</td></tr>`).join('');
+
+/* roadmap */
+const ROAD=[
+ {n:'1단계 · 브랜드 한 층',w:'1~2주',d:1.5,li:['<code>lib/apx/brand.ts</code> 상수 → <code>getApxBrand()</code>(호스트 → 업체, 본진 <code>resolve.ts</code> 와 같은 표)','<code>BrandMark.tsx</code> · <code>ApxFooter.tsx</code> · <code>partners.ts</code> · <code>og-text.ts</code> 를 업체 값으로','화면 글자 120곳 · 도메인 28곳 치환, 빌드 검사로 재발 차단','탭 아이콘 · 링크 미리보기 그림을 업체별 동적 생성']},
+ {n:'2단계 · 도메인 · 로그인',w:'1주',d:1,li:['<code>tenant_domains.app</code> 칸 · <code>*.baroauction.com</code> 와일드카드 등록','<code>SSO_TARGET_HOSTS</code> 고정 목록 → DB 조회(본진 relay 포함)','자체 도메인 = Vercel 도메인 API + 확인 뒤 자동 개통','카카오 키 슬롯 연결']},
+ {n:'3단계 · 회원 경계',w:'2주',d:2,li:['가입 · 로그인 때 접속 주소의 업체로 귀속(<code>tenant_members</code>)','<code>apx_watch</code> · <code>apx_clients</code> · <code>apx_alerts</code> 에 업체 칸 + 관문 확인','다른 업체 주소 로그인 차단 · 시험','업체 콘솔 <code>/manage</code> 「바로옥션」 탭(설정 · 회원 · 사용량)']},
+ {n:'4단계 · 약관 · 개통 · 청구',w:'1~2주',d:1.5,li:['약관 · 처리방침 · 환불 = 중앙 템플릿 + 업체 변수(운영사 · 사업자 · 보호책임자)','<code>provision.ts</code> 에 제품 <code>apx</code> · 본사 콘솔 제품 칸','B2B 청구서 · 카드 자동결제 연결','기능 스위치 롤아웃 칸']}
+];
+document.getElementById('road-cards').innerHTML=ROAD.map(r=>`<div class="ph"><h3>${r.n}</h3><span class="wk">${r.w}</span><ul>${r.li.map(x=>`<li>${x}</li>`).join('')}</ul></div>`).join('');
+let acc=0;const tot=ROAD.reduce((a,r)=>a+r.d,0);
+document.getElementById('road-bars').innerHTML=ROAD.map(r=>{const s=acc/tot*100,w=r.d/tot*100;acc+=r.d;return `<div><b>${r.n.split(' · ')[0]}</b><span style="background:none"><em style="margin-left:${s}%;width:${w}%;background:var(--blue);border-radius:4px"></em></span></div>`}).join('');
+
+/* price */
+const PRICE=[
+ {n:'코브랜드',a:'월 400,000원',s:'셋업 500,000원',li:['주소 <code>업체.baroauction.com</code>','로고 · 서비스명 · 대표색 · 바닥글 운영사','「바로옥션 제공」 표기 유지','메뉴 구성은 기본값','교육 · 소규모 컨설팅 업체용']},
+ {n:'화이트라벨',a:'월 900,000원',s:'셋업 700,000원',rec:1,li:['업체 자체 도메인 · 인증서 자동','메뉴 스위치 · 기본 지역 · 첫 화면 문구','약관 · 처리방침 운영사 = 업체','「기술 제공 ExitWise」 작게','본진 B2B 표준과 같은 금액 · 카드 결제 가능']},
+ {n:'엔터프라이즈',a:'별도 협의',s:'지점 · 가맹 묶음',li:['기술 제공 표기 숨김(풀 화이트라벨)','본진 기관 그룹 계층(본부 → 지점) · 그룹 청구서','업체 상담 창구 · IM 스튜디오 연결','새 기능 파일럿 우선 참여','프랜차이즈 · 조합 · 금융기관용']}
+];
+document.getElementById('price-cards').innerHTML=PRICE.map(p=>`<div class="pc${p.rec?' rec':''}"><h3>${p.n}${p.rec?' · 권장':''}</h3><div class="amt">${p.a}</div><span class="sub">${p.s}</span><ul>${p.li.map(x=>`<li>${x}</li>`).join('')}</ul></div>`).join('');
+
+/* risk */
+const RISK=[
+ ['원천 데이터의 재제공 조건','업체에 파는 순간 경매 · 공매 정보를 「제3자에게 유상 제공」하는 구조가 됩니다. 법원경매정보 · 온비드 · 공공데이터포털 원천별 이용 조건(상업적 재제공 · 출처 표시)을 계약 전에 확인하고, 계약서에 「분석 도구 이용권」으로 적습니다.'],
+ ['개인정보 역할','업체 회원의 개인정보처리자는 업체, 본사는 수탁자가 됩니다. 업체마다 위탁계약 · 처리방침이 필요하고, 중앙 템플릿의 처리자 · 보호책임자 칸을 업체 값으로 채웁니다.'],
+ ['(주)바로세움터 사용권계약','2026-12-12 사용권계약 초안은 바로세움터를 운영사로 둡니다. 같은 소프트웨어를 다른 업체에 공급할 수 있는지(독점 · 영역 · 상표 조항)를 먼저 맞춰야 합니다.'],
+ ['업체가 쓰는 문구','유사투자자문으로 읽힐 낱말(보장 · 확정 수익 · 추천 종목)을 업체가 첫 화면 문구에 넣을 수 있습니다. 바로옥션 <code>portal.test.ts</code> 의 금지 낱말 검사를 콘솔 저장 단계에도 겁니다.'],
+ ['검색 중복','같은 물건 화면이 주소 여러 개에 뜹니다. 업체 주소는 기본 색인 차단(지금 바로옥션도 <code>APX_PUBLIC=false</code> 로 차단 중), 본사만 색인합니다.'],
+ ['업체 경계 누수','3단계 전에는 관심 목록 · 고객 의뢰서가 회원 기준으로만 갈립니다. 업체 칸과 관문 시험이 들어가기 전에는 유료 계약 · 실제 고객 데이터를 받지 않습니다.']
+];
+document.getElementById('risk-cards').innerHTML=RISK.map(r=>`<div class="rk"><h3>${r[0]}</h3><p style="margin:0">${r[1]}</p></div>`).join('');
+}
+</script>
+<script type="module">const h=self.claude?.hot,$=i=>document.getElementById(i),v=e=>/checkbox|radio/.test(e.type)?e.checked:e.value,was={},t={},L=new Promise(r=>addEventListener('DOMContentLoaded',r)).then(()=>document.querySelectorAll('input,textarea,select').forEach(e=>{if(/^[cr]|-o/.test(e.type)||!/[^a-z](file|select-m.*|pass(wd|words?|code|phrase|port)?|pwd|[a-z]*(secret|token)|(api|private)[\W_]*keys?|cc(n.*)?|(credit|debit)?card(n.*)?|cv[vc]|security[\W_]*(code|num.*)|ssn|iban|pin(code)?|t?otp|(account|routing)[\W_]*n(um(ber)?|o)|one-time)[^a-z]/i.test(['',e.type,e.id,e.name,e.autocomplete,e.ariaLabel,e.placeholder,e.labels?.[0]?.textContent,''].join().replace(/[A-Z]+/g,c=>' '+c)))was[e.id]=v(e)}));let n=0;for(const x of['keydown','pointerdown'])addEventListener(x,e=>e.isTrusted&&(n=0),true);addEventListener('input',e=>{t[e.target.id]=1;h?.snapshot(()=>({_:Object.keys(t).filter(i=>i in was&&$(i)).map(i=>[i,was[i],v($(i))]),n:n+1}))},true);h?.ready(async d=>{await L;if((n=d.n|0)<9)d._?.forEach(([i,a,b])=>{const e=$(i),c=e&&v(e);if(e&&was[i]===a&&c!==b)if(b===!!b)e.click();else if(e.value=b,e.value!==b)e.value=c;else for(const x of['input','change'])e.dispatchEvent(new Event(x,{bubbles:true}))})})</script>
+</body>
+</html>
