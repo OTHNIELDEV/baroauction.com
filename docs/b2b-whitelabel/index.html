@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>바로옥션 화이트라벨 B2B 제안</title>
-<meta name="claude:search" content="바로옥션 부동산 경공매 분석 플랫폼을 업체별 로고·바닥글·도메인으로 바꿔 B2B로 공급하는 화이트라벨 제안서. 코드 한 벌·배포 한 번으로 모든 업체에 업그레이드가 반영되는 구조, 업체 화면 전환 목업, 업체 관리자 콘솔과 본사 중앙 콘솔 목업, 구현 단계와 요금안, 위험 요소를 담았다. 코발트 블루 바탕의 사내 의사결정 보고서 형식.">
+<meta name="claude:search" content="바로옥션 부동산 경공매 분석 플랫폼을 업체별 로고·바닥글·도메인으로 바꿔 B2B로 공급하는 화이트라벨 제안서. 코드 한 벌·배포 한 번으로 모든 업체에 업그레이드가 반영되는 구조, 업체 화면 전환 목업, 업체 관리자 콘솔과 본사 중앙 콘솔 목업, 구현 단계와 요금안, 위험 요소, 공공데이터 호출 소진을 막는 4층 설계와 호출 계산기를 담았다. 코발트 블루 바탕의 사내 의사결정 보고서 형식.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Nanum+Gothic:wght@400;700;800&family=IBM+Plex+Sans+KR:wght@600;700&display=swap">
@@ -196,7 +196,7 @@ td.n{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
 </header>
 
 <nav class="toc" aria-label="목차">
- <a href="#why">1. 판단 근거</a><a href="#arch">2. 구조</a><a href="#layers">3. 바꿀 수 있는 것</a><a href="#console">4. 업체 콘솔 목업</a><a href="#hq">5. 본사 콘솔 목업</a><a href="#upgrade">6. 중앙 업그레이드</a><a href="#road">7. 구현 단계</a><a href="#price">8. 상품 · 요금</a><a href="#risk">9. 선결 과제</a>
+ <a href="#why">1. 판단 근거</a><a href="#arch">2. 구조</a><a href="#layers">3. 바꿀 수 있는 것</a><a href="#console">4. 업체 콘솔 목업</a><a href="#hq">5. 본사 콘솔 목업</a><a href="#upgrade">6. 중앙 업그레이드</a><a href="#road">7. 구현 단계</a><a href="#price">8. 상품 · 요금</a><a href="#risk">9. 선결 과제</a><a href="#data">10. 공공데이터 소진 대책</a>
 </nav>
 
 <section class="band" id="why">
@@ -349,6 +349,42 @@ td.n{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
  </div>
 </section>
 
+<section class="band alt" id="data">
+ <div class="wrap">
+  <h2>10. 공공데이터 소진 — 조회는 늘어도 호출은 늘지 않게 4층으로 막습니다</h2>
+  <p>업체별 키만으로는 부족합니다. 조회 한 번마다 원천을 부르면 업체 키도 금방 바닥납니다. 먼저 <b>조회가 공공데이터를 부르지 않게</b> 하고, 꼭 불러야 하는 실시간 호출만 업체 키로 보냅니다. 업체 키 장치는 본진에 이미 있습니다(<code>public_data_keys</code> · 2026-11-15 운영 반영). 다만 IM 생성 7곳에만 연결돼 있고, 바로옥션 API(<code>/api/apx/*</code>)는 지금 모두 본사 공용 키를 씁니다.</p>
+  <div class="layers" style="margin-top:14px">
+   <div class="layer l1"><h3>1층 · 적재 — 호출 0</h3><ul><li>경매 · 공매 · 예보 목록은 크론이 DB에 적재(경매 33,407 · 공매 7,101) — 검색 · 목록 · 필터는 원천을 부르지 않음</li><li>업체가 늘어도 수집 호출은 그대로</li></ul></div>
+   <div class="layer l1"><h3>2층 · 공유 보강 — 물건당 1번</h3><ul><li>새 물건이 들어오면 크론이 실거래 · 건축물대장 · 규제를 한 번 보강(필지당 브이월드 약 22회 실측)</li><li>모든 업체 · 회원이 같은 결과를 봄 — 조회 수와 무관</li><li>크론은 한도의 70%까지만(<code>vworld-budget-rules.ts</code>)</li></ul></div>
+   <div class="layer l2"><h3>3층 · 공유 캐시 — 업체 구분 없이</h3><ul><li>실시간 호출 결과는 <code>public_data_cache</code> TTL로 저장 · 같은 키 동시 조회는 한 번만(<code>shareInFlight</code>)</li><li>캐시 키에 업체를 넣지 않음 — A 업체 회원이 부른 값을 B 업체 회원이 재사용</li></ul></div>
+   <div class="layer l3"><h3>4층 · 업체 키 — 실시간만</h3><ul><li>시세 새로고침 · 직접 주소 조회 · AI 분석 · IM 생성만 업체 키 먼저</li><li>그날 몫(한도 × 90%)을 다 쓰면 업체가 고른 대로: 공용 키(상한 안) 또는 저장된 자료만</li><li>키 없는 업체는 공용 키 하루 상한(등급별)</li></ul></div>
+  </div>
+  <h3>왜 업체 키가 필요한가 — 실측</h3>
+  <p>본사 브이월드 키는 하루 한도 40,000건인데 2026-11-17 · 18 이틀 연속 111% · 135%를 넘었습니다. 대부분 크론 보강 때문이었고, 그 뒤 크론 몫을 70%로 묶었습니다. 업체를 받으면 실시간 조회가 업체 수만큼 늘어납니다. 그래서 <b>업체 수에 비례하는 용량</b>은 업체 키로 늘리고, 업체 수와 무관한 적재 · 보강은 본사가 맡는 구조가 맞습니다.</p>
+  <div class="cards" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:14px;margin-top:10px">
+   <div class="layer"><h3 style="margin-top:0">하루 호출 계산기</h3>
+    <div class="c-body" style="padding:0"><div class="row2"><label for="q-t">업체 수<input type="text" inputmode="numeric" id="q-t" value="10"></label><label for="q-m">업체당 활성 회원<input type="text" inputmode="numeric" id="q-m" value="200"></label></div>
+    <div class="row2"><label for="q-v">회원당 하루 상세 조회<input type="text" inputmode="numeric" id="q-v" value="15"></label><label for="q-h">캐시 적중률 %<input type="text" inputmode="numeric" id="q-h" value="85"></label></div>
+    <div class="row2"><label for="q-k">업체 키 등록 비율 %<input type="text" inputmode="numeric" id="q-k" value="60"></label><label for="q-cap">공용 키 하루 한도<input type="text" inputmode="numeric" id="q-cap" value="40000"></label></div></div>
+   </div>
+   <div class="layer"><div id="q-out"></div></div>
+  </div>
+  <h3>운영 규칙(제안)</h3>
+  <div class="scroll"><table class="stack">
+   <thead><tr><th>상황</th><th>처리</th><th>근거 코드</th></tr></thead>
+   <tbody>
+    <tr><td>업체 키 등록</td><td>업체 콘솔에서 붙여 넣기 → 묶음별 승인 점검 → 원문은 vault, 화면엔 지문 6자리만</td><td><code>data-key-manage.ts</code> 재사용</td></tr>
+    <tr><td>업체 키 몫 소진</td><td>그날 남은 시간은 업체 선택대로 공용 키(상한 안) 또는 「저장된 자료만」 + 기준일 표시</td><td><code>pickTenantKey</code> 재사용 · 「저장된 자료만」 신규</td></tr>
+    <tr><td>키 없는 업체</td><td>공용 키 하루 상한: 코브랜드 2,000 · 화이트라벨 1,000(키 등록 권장) · 넘으면 저장된 자료만</td><td>사용량 표는 있음 · 상한 판정 신규</td></tr>
+    <tr><td>80% 도달</td><td>업체 관리자 메일 · 본사 관제 표지 · 최근 30일 사용량을 증량 신청 근거로 내려받기</td><td><code>public-data-key-watch</code> 크론 재사용</td></tr>
+    <tr><td>브이월드</td><td>키가 도메인 단위 — 업체 도메인으로 발급한 업체 키 칸 추가, 없으면 본사 키(크론 70% · 화면 30% 몫)</td><td>브이월드 업체 키 신규</td></tr>
+    <tr><td>개통</td><td>개통 체크리스트에 「공공데이터 키 안내」 메일 · 화이트라벨 이상은 오픈 전 등록 권장</td><td>개통 단계 신규</td></tr>
+   </tbody>
+  </table></div>
+  <p class="note">추가 작업량: <code>/api/apx/*</code> 라우트 배선 · 공용 키 업체 상한 · 「저장된 자료만」 화면 상태 · 브이월드 업체 키 — 약 1~1.5주(3단계 회원 경계와 함께). 데이터포털 한도는 API마다 다르고 운영계정 전환 · 증량 신청으로 늘어나며, 업체 키는 업체 명의로 활용신청합니다.</p>
+ </div>
+</section>
+
 <section class="band next">
  <div class="wrap">
   <h2>다음 결정</h2>
@@ -356,6 +392,7 @@ td.n{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
    <li><b>판매 주체:</b> B2B 계약을 (주)엔비트코리아가 직접 맺을지, (주)바로세움터가 재판매할지 정해야 약관 · 사용권계약 · 커미션 구조가 정해집니다.</li>
    <li><b>첫 파일럿:</b> 경매 교육 · 컨설팅 업체 한 곳을 코브랜드(<code>업체.baroauction.com</code>)로 받으면 1 · 2단계(약 3주)만으로 시장 반응을 볼 수 있습니다.</li>
   </ul>
+  <p style="color:#fff;margin-top:14px">운영 흐름 17단계를 눌러 보는 목업: <a style="color:#ffd36b" href="https://claude.ai/artifact/SA1WmUpUFtuVZARRaU1Yso">바로옥션 멀티테넌트 운영 목업</a> (공공데이터 키 등록 · 사용량 · 관제 화면 포함)</p>
   <p style="color:#c8d6f5;margin-top:14px">진행을 정하면 1단계(브랜드 한 층)부터 <code>exitwise.io</code> 저장소에 바로 착수할 수 있습니다.</p>
  </div>
 </section>
@@ -466,6 +503,13 @@ const RISK=[
  ['검색 중복','같은 물건 화면이 주소 여러 개에 뜹니다. 업체 주소는 기본 색인 차단(지금 바로옥션도 <code>APX_PUBLIC=false</code> 로 차단 중), 본사만 색인합니다.'],
  ['업체 경계 누수','3단계 전에는 관심 목록 · 고객 의뢰서가 회원 기준으로만 갈립니다. 업체 칸과 관문 시험이 들어가기 전에는 유료 계약 · 실제 고객 데이터를 받지 않습니다.']
 ];
+const qn=id=>Math.max(0,+String(document.getElementById(id).value).replace(/[^0-9.]/g,'')||0);
+const qrun=()=>{const T=qn('q-t'),M=qn('q-m'),V=qn('q-v'),h=Math.min(100,qn('q-h'))/100,k=Math.min(100,qn('q-k'))/100,cap=qn('q-cap')||1;
+ const views=T*M*V,none=views*6,cron=3600,live=views*.2*3*(1-h),plat=cron+live*(1-k),perT=T*k>0?live*k/(T*k):0,mx=Math.max(none,cap)*1.05;
+ const f=x=>Math.round(x).toLocaleString('ko-KR'),burn=c=>{if(c<=cap)return '';const m=Math.round((8+14*cap/c)*60);return ' · '+String(Math.floor(m/60)).padStart(2,'0')+':'+String(m%60).padStart(2,'0')+' 소진'};
+ const row=(l,v,c,n)=>`<div style="display:grid;grid-template-columns:7em minmax(0,1fr);gap:10px;align-items:center;margin:8px 0"><b style="font-size:14px">${l}</b><div style="position:relative;height:28px;background:var(--pale);border-radius:6px"><span style="position:absolute;inset:0 auto 0 0;width:${Math.max(.6,v/mx*100)}%;background:${c};border-radius:6px"></span><span style="position:absolute;left:${cap/mx*100}%;top:-4px;bottom:-4px;width:2px;background:var(--ink)"></span><span style="position:absolute;left:8px;top:4px;font-size:13px;font-weight:800;color:${v/mx>.3?'#fff':'var(--ink)'}">${f(v)}건${n}</span></div></div>`;
+ document.getElementById('q-out').innerHTML=`<h3 style="margin-top:0">하루 ${f(views)}건 조회일 때 공용 키 부담</h3>${row('설계 없음',none,'var(--red)',burn(none))}${row('4층 설계',plat,'var(--grn)',plat<=cap?' · 한도 '+Math.round(plat/cap*100)+'%':burn(plat))}<p class="note" style="margin:6px 0 0">검은 선 = 공용 키 한도. 업체 키 하나당 하루 약 <b>${f(perT)}</b>건. 가정: 조회당 원천 6건(설계 없음) · 상세 조회의 20%만 실시간 3건 · 새 물건 보강 하루 600건 × 6 · 08~22시 고르게.</p>`};
+['q-t','q-m','q-v','q-h','q-k','q-cap'].forEach(i=>document.getElementById(i).addEventListener('input',qrun));qrun();
 document.getElementById('risk-cards').innerHTML=RISK.map(r=>`<div class="rk"><h3>${r[0]}</h3><p style="margin:0">${r[1]}</p></div>`).join('');
 }
 </script>

@@ -1,0 +1,638 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>바로옥션 멀티테넌트 운영 목업</title>
+<meta name="claude:search" content="바로옥션 화이트라벨 B2B를 멀티테넌트로 운영할 때의 전 과정을 클릭해 따라가는 인터랙티브 프로토타입. 업체 도입 신청, 본사 승인, 셋업비 결제, 자동 개통, 업체 브랜드 설정, 회원 초대, 업체 사이트 이용, 사용량과 청구, 본사 대시보드, 기능 단계 배포, 연체 정지까지 14개 화면을 단계별로 누르며 본다. 화면마다 뒤에서 바뀌는 DB와 재사용·신규 구현 항목을 옆에 보여 주는 코발트 블루 앱 목업.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Nanum+Gothic:wght@400;700;800&family=IBM+Plex+Sans+KR:wght@600;700&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#eef2f8,#070d1c);--card:light-dark(#ffffff,#0f1830);--ink:light-dark(#0d1730,#e6ecfa);--sub:light-dark(#4f5c77,#a3afc8);--line:light-dark(#d9e0ec,#24304d);--blue:light-dark(#0056d2,#6ea4ff);--deep:#0a2f86;--gold:#ffb300;--grn:light-dark(#0f7b4f,#5fd39e);--red:light-dark(#c62828,#ff7b72);--amb:light-dark(#b45309,#fbbf24)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:15px/1.55 "Nanum Gothic","Apple SD Gothic Neo","Malgun Gothic",system-ui,sans-serif;overflow-x:clip;word-break:keep-all}
+button,input,select{font:inherit}
+code{font-size:.88em;background:light-dark(#e8eef9,#1a2645);padding:1px 5px;border-radius:4px;overflow-wrap:anywhere}
+.brandf,h1,h2,h3{font-family:"IBM Plex Sans KR","Nanum Gothic",sans-serif}
+:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+
+/* app chrome */
+.top{background:var(--deep);color:#fff;display:flex;align-items:center;gap:14px;padding:12px max(2vw,16px);flex-wrap:wrap}
+.top h1{font-size:clamp(18px,2.2vw,22px);margin:0;line-height:1.2}
+.top .who{margin-left:auto;display:flex;gap:8px;align-items:center;font-size:14px;flex-wrap:wrap}
+.role{display:inline-flex;align-items:center;gap:6px;border-radius:999px;padding:3px 12px;font-weight:800;font-size:13.5px;color:#fff;white-space:nowrap}
+.role.r-apply{background:#7c3aed}.role.r-hq{background:#0d1730;border:1px solid #6d86c9}.role.r-ten{background:#0f7b5f}.role.r-mem{background:#c2410c}.role.r-sys{background:#475569}
+.top .reset{background:transparent;color:#c8d6f5;border:1px solid #5a7ccc;border-radius:8px;min-height:36px;padding:0 12px;cursor:pointer}
+.layout{display:grid;grid-template-columns:250px minmax(0,1fr) 310px;gap:16px;padding:16px max(2vw,16px);max-width:1680px;margin:0 auto;align-items:start}
+@media(max-width:1280px){.layout{grid-template-columns:230px minmax(0,1fr)}.behind{grid-column:2}}
+@media(max-width:820px){.layout{grid-template-columns:minmax(0,1fr)}.behind{grid-column:1}}
+
+/* rail */
+.rail{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:10px;position:sticky;top:12px}
+.rail h2{font-size:12.5px;color:var(--sub);margin:10px 8px 4px;font-weight:800}
+.rail button{display:grid;grid-template-columns:26px minmax(0,1fr);gap:8px;align-items:center;width:100%;text-align:left;background:transparent;border:0;border-radius:10px;padding:7px 8px;cursor:pointer;color:var(--ink);min-height:44px}
+.rail button:hover{background:light-dark(#eef3fd,#16223f)}
+.rail button .no{width:26px;height:26px;border-radius:50%;display:grid;place-items:center;font-weight:800;font-size:12.5px;background:var(--line);color:var(--ink)}
+.rail button.done .no{background:var(--grn);color:#fff}
+.rail button[aria-current=step]{background:var(--blue);color:#fff}
+.rail button[aria-current=step] .no{background:#fff;color:var(--blue)}
+.rail button small{display:block;font-size:12px;opacity:.75}
+@media(max-width:820px){.rail{position:static;display:flex;overflow-x:auto;gap:4px;padding:6px;scroll-snap-type:x mandatory}.rail h2{display:none}.rail button{flex:none;width:auto;scroll-snap-align:start;grid-template-columns:26px auto}.rail button small{display:none}}
+
+/* stage */
+.stage{display:grid;gap:12px}
+.hint{display:flex;gap:10px;align-items:flex-start;background:var(--card);border:1px solid var(--line);border-left:5px solid var(--gold);border-radius:12px;padding:10px 14px}
+.hint b{white-space:nowrap}
+.hint .t{flex:1}
+.hint h2{margin:0;font-size:19px}
+.hint p{margin:2px 0 0;color:var(--sub);font-size:14.5px}
+.win{background:#fff;color:#16213a;border-radius:12px;overflow:hidden;box-shadow:0 10px 30px rgba(10,30,80,.18);border:1px solid #cfd8e6}
+.win .bar{display:flex;align-items:center;gap:6px;background:#e7ecf3;padding:8px 10px}
+.win .bar i{width:11px;height:11px;border-radius:50%;background:#c3cad6;flex:none}
+.win .url{flex:1;background:#fff;border-radius:6px;padding:4px 10px;color:#3b475e;font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-left:6px}
+.win .url b{color:#0d7a3e;font-weight:700}
+.page{min-height:520px;position:relative}
+.nav{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap}
+.nav button{min-height:44px;padding:0 18px;border-radius:10px;border:1px solid var(--line);background:var(--card);color:var(--ink);font-weight:800;cursor:pointer}
+.nav button.n{background:var(--blue);color:#fff;border-color:var(--blue)}
+
+/* generic in-page ui (always light, inside the window) */
+.pg{padding:22px clamp(14px,3vw,30px)}
+.pg h3{font-size:22px;margin:0 0 6px;line-height:1.25}
+.pg h4{font-size:16px;margin:14px 0 8px}
+.muted{color:#5b6782}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:44px;padding:0 18px;border-radius:9px;border:1px solid #c9d3e3;background:#fff;color:#16213a;font-weight:800;cursor:pointer;text-decoration:none}
+.btn.p{background:#0056d2;border-color:#0056d2;color:#fff}
+.btn.g{background:#0f7b4f;border-color:#0f7b4f;color:#fff}
+.btn.r{background:#c62828;border-color:#c62828;color:#fff}
+.btn[disabled]{opacity:.45;cursor:not-allowed}
+.go{animation:pulse 1.6s ease-in-out infinite}
+@keyframes pulse{0%,100%{box-shadow:0 0 0 0 rgba(255,179,0,.0)}50%{box-shadow:0 0 0 6px rgba(255,179,0,.55)}}
+@media(prefers-reduced-motion:reduce){.go{animation:none;box-shadow:0 0 0 3px rgba(255,179,0,.7)}}
+.f{display:grid;gap:4px;font-size:14px;font-weight:700;color:#2a3550}
+.f input[type=text],.f input[type=email],.f select{min-height:44px;font-size:16px;padding:6px 10px;border:1px solid #c9d3e3;border-radius:8px;background:#fff;color:#16213a;width:100%}
+.f input[type=color]{width:64px;height:44px;border:1px solid #c9d3e3;border-radius:8px;padding:2px;background:#fff}
+.g2{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr));gap:12px}
+.chk{display:flex;gap:8px;align-items:flex-start;font-weight:400;font-size:14.5px;color:#2a3550;cursor:pointer;padding:6px 0}
+.chk input{width:20px;height:20px;flex:none;margin-top:1px}
+.radio{display:flex;flex-wrap:wrap;gap:8px}
+.radio label{display:flex;align-items:center;gap:6px;border:1px solid #c9d3e3;border-radius:999px;padding:0 14px;min-height:42px;cursor:pointer;font-weight:700;font-size:14px;color:#2a3550;background:#fff}
+.radio input{width:18px;height:18px}
+.box{border:1px solid #dbe2ee;border-radius:12px;padding:14px 16px;background:#fff}
+.box.soft{background:#f5f8fd}
+.tbl{width:100%;border-collapse:collapse;font-size:14px}
+.tbl th,.tbl td{text-align:left;padding:9px 8px;border-bottom:1px solid #e3e8f0;vertical-align:middle}
+.tbl th{font-size:12.5px;color:#5b6782;border-bottom:2px solid #16213a}
+.tbl td.n{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+.tbl tr.sel{background:#fff7e0}
+.tbl tr.click{cursor:pointer}
+.scroll{overflow-x:auto}
+.pill{display:inline-block;border-radius:999px;padding:1px 10px;font-size:12.5px;font-weight:800;white-space:nowrap}
+.pill.ok{background:#dcf3e7;color:#0b6b43}.pill.wait{background:#fff1d6;color:#9a5b00}.pill.bad{background:#fde2e2;color:#b42318}.pill.off{background:#e9edf3;color:#5b6782}.pill.new{background:#0056d2;color:#fff}
+.kp{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,150px),1fr));gap:10px}
+.kp div{border:1px solid #dbe2ee;border-radius:12px;padding:12px 14px;background:#fff}
+.kp b{display:block;font:700 24px/1.15 "IBM Plex Sans KR",sans-serif;font-variant-numeric:tabular-nums}
+.kp span{font-size:13px;color:#5b6782}
+.ok-t{color:#0b6b43;font-weight:800}.bad-t{color:#b42318;font-weight:800}.wait-t{color:#9a5b00;font-weight:800}
+
+/* consoles */
+.con{display:grid;grid-template-columns:190px minmax(0,1fr);min-height:520px}
+.con aside{background:#0d1730;color:#cdd8f1;padding:14px 10px;display:grid;align-content:start;gap:2px}
+.con aside .h{display:flex;gap:8px;align-items:center;color:#fff;font-weight:800;padding:2px 6px 12px;font-size:14.5px;line-height:1.2}
+.con aside button{display:block;width:100%;text-align:left;background:transparent;border:0;color:inherit;padding:9px 10px;border-radius:8px;cursor:pointer;min-height:40px;font-weight:700}
+.con aside button:hover{background:rgba(255,255,255,.08)}
+.con aside button.on{background:rgba(255,255,255,.16);color:#fff}
+.con.ten aside{background:var(--tc,#0f7b5f)}
+.con main{padding:18px clamp(12px,2.4vw,24px);background:#f5f7fb}
+@media(max-width:700px){.con{grid-template-columns:minmax(0,1fr)}.con aside{display:flex;overflow-x:auto;gap:4px;padding:8px}.con aside .h{display:none}.con aside button{flex:none;width:auto}}
+
+/* tenant site */
+.ts{--t:#0056d2;--a:#ffb300}
+.tb{display:flex;align-items:center;gap:10px;padding:10px 16px;border-bottom:1px solid #e3e8f0;flex-wrap:wrap;background:#fff}
+.mk{width:32px;height:32px;border-radius:9px;display:grid;place-items:center;color:#fff;font:700 16px "IBM Plex Sans KR",sans-serif;background:linear-gradient(135deg,color-mix(in srgb,var(--t) 68%,#000),var(--t) 55%,color-mix(in srgb,var(--t) 55%,#fff));position:relative;flex:none;overflow:hidden}
+.mk::after{content:"";position:absolute;right:4px;top:4px;width:7px;height:7px;border-top:2.5px solid var(--a);border-right:2.5px solid var(--a)}
+.mk.img{background:#fff;border:1px solid #e3e8f0}.mk.img::after{display:none}
+.mk img{width:100%;height:100%;object-fit:contain}
+.lg{display:flex;flex-direction:column;line-height:1.1}
+.lg b{font:700 16px "IBM Plex Sans KR",sans-serif;color:var(--t)}
+.lg small{font-size:9.5px;letter-spacing:.08em;color:#7a869c}
+.tb nav{display:flex;gap:14px;margin-left:auto;flex-wrap:wrap;font-weight:700;color:#33405a;font-size:14px;align-items:center}
+.tb nav span:first-child{color:var(--t)}
+.tb .me{font-size:13px;background:#f1f4f9;border-radius:999px;padding:3px 10px}
+.hs{background:linear-gradient(120deg,color-mix(in srgb,var(--t) 92%,#000),color-mix(in srgb,var(--t) 70%,#6fb6ff));color:#fff;padding:20px 18px}
+.hs h4{margin:0 0 10px;font:700 20px/1.3 "IBM Plex Sans KR",sans-serif}
+.sb{display:flex;background:#fff;border-radius:9px;overflow:hidden;color:#7a869c}
+.sb em{flex:1;font-style:normal;padding:10px 12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.sb b{background:var(--a);color:#2b1e00;padding:10px 16px;flex:none}
+.chips{display:flex;gap:6px;flex-wrap:wrap;margin-top:10px}
+.chips span{background:rgba(255,255,255,.18);border-radius:999px;padding:2px 10px;font-size:12.5px}
+.its{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(170px,100%),1fr));gap:10px;padding:14px 16px;background:#f6f8fb}
+.it{background:#fff;border:1px solid #e3e8f0;border-radius:10px;padding:10px 12px;text-align:left;cursor:pointer;color:#16213a}
+.it:hover{border-color:var(--t)}
+.it b{display:block;font-size:14px}
+.it .pr{font-variant-numeric:tabular-nums;color:#4b5873;font-size:12.5px}
+.tg{display:inline-block;margin-top:5px;font-size:12px;font-weight:800;color:var(--t);background:color-mix(in srgb,var(--t) 10%,#fff);border-radius:4px;padding:1px 6px}
+.ft{padding:12px 16px;background:#eef1f6;color:#5a667d;font-size:12px}
+.ft b{color:#2a3550}.ft .pw{display:block;margin-top:3px;color:#8a95a9}
+.login{display:grid;place-items:center;padding:34px 16px;background:linear-gradient(160deg,color-mix(in srgb,var(--t) 12%,#fff),#fff)}
+.login .card{width:min(380px,100%);background:#fff;border:1px solid #e3e8f0;border-radius:14px;padding:22px;box-shadow:0 8px 24px rgba(0,0,0,.06)}
+.login .card .btn{width:100%}
+.fake{border:1px solid #c9d3e3;border-radius:8px;padding:10px 12px;color:#3b475e;margin:6px 0;font-size:15px}
+.bars{display:grid;gap:7px}
+.bars div{display:grid;grid-template-columns:5.5em minmax(0,1fr) 3em;gap:8px;align-items:center;font-size:13.5px}
+.bars i{display:block;height:12px;border-radius:3px;background:var(--t,#0056d2)}
+.bars em{font-style:normal;text-align:right;font-variant-numeric:tabular-nums}
+.newf{border:2px solid var(--t);border-radius:12px;padding:12px 14px;background:color-mix(in srgb,var(--t) 6%,#fff)}
+.wiz{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:12px}
+.wiz button{min-height:40px;border-radius:999px;border:1px solid #c9d3e3;background:#fff;padding:0 14px;font-weight:800;cursor:pointer;color:#2a3550}
+.wiz button.on{background:var(--tc,#0f7b5f);border-color:var(--tc,#0f7b5f);color:#fff}
+.split{display:grid;grid-template-columns:minmax(0,.9fr) minmax(0,1.1fr);gap:14px;align-items:start}
+@media(max-width:980px){.split{grid-template-columns:minmax(0,1fr)}}
+.mini{transform-origin:top left}
+.mini .win{box-shadow:none}
+.steps{list-style:none;margin:0;padding:0;display:grid;gap:8px}
+.steps li{display:grid;grid-template-columns:30px minmax(0,1fr) auto;gap:10px;align-items:center;background:#fff;border:1px solid #e3e8f0;border-radius:10px;padding:10px 12px}
+.steps li .s{width:28px;height:28px;border-radius:50%;display:grid;place-items:center;font-weight:800;background:#e9edf3;color:#5b6782;font-size:13px}
+.steps li.d .s{background:#0f7b4f;color:#fff}
+.steps li.w .s{background:#ffb300;color:#3a2700}
+.steps li.a .s{background:#0056d2;color:#fff}
+.steps li small{display:block;color:#5b6782;font-size:12.5px}
+.pipe{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+.pipe div{border:2px solid #dbe2ee;border-radius:12px;padding:10px 12px;background:#fff}
+.pipe div.on{border-color:#0056d2;background:#eef4ff}
+.pipe div b{display:block}
+@media(max-width:700px){.pipe{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}}
+.tl{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px}
+.tl div{border-top:5px solid #dbe2ee;padding-top:6px;font-size:13px}
+.tl div.d{border-color:#c62828}
+.tl div b{display:block;font-size:13.5px}
+@media(max-width:700px){.tl{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}}
+.doc{max-width:680px;margin:0 auto;background:#fff;border:1px solid #dbe2ee;border-radius:6px;padding:26px clamp(14px,3vw,34px);box-shadow:0 6px 18px rgba(0,0,0,.06)}
+.tiers{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,200px),1fr));gap:12px}
+.tier{border:1px solid #dbe2ee;border-radius:12px;padding:16px;background:#fff;display:grid;gap:6px;align-content:start}
+.tier.rec{border:2px solid #0056d2}
+.tier .amt{font:700 22px/1.2 "IBM Plex Sans KR",sans-serif}
+.tier ul{margin:4px 0 8px;padding-left:18px;font-size:14px}
+.toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:#0d1730;color:#fff;border-radius:10px;padding:10px 16px;font-weight:700;box-shadow:0 8px 20px rgba(0,0,0,.3);z-index:20;max-width:min(92vw,520px);display:none}
+.toast.on{display:block}
+.blk{max-width:460px;margin:40px auto;text-align:center;padding:0 16px}
+.blk .ic{width:56px;height:56px;border-radius:50%;display:grid;place-items:center;margin:0 auto 10px;font-weight:800;font-size:26px;color:#fff;background:#c62828}
+
+/* behind panel */
+.behind{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px 16px;position:sticky;top:12px}
+.behind h2{font-size:16px;margin:0 0 8px}
+.behind ul{list-style:none;padding:0;margin:0;display:grid;gap:8px;font-size:14px}
+.behind li{display:grid;grid-template-columns:auto minmax(0,1fr);gap:8px;align-items:start}
+.tag{font-size:11.5px;font-weight:800;border-radius:5px;padding:1px 6px;white-space:nowrap;margin-top:2px}
+.tag.r{background:light-dark(#dcf3e7,#123a2a);color:var(--grn)}
+.tag.n{background:light-dark(#fff1d6,#3a2a08);color:var(--amb)}
+.ev{margin-top:14px;border-top:1px solid var(--line);padding-top:10px}
+.ev ol{list-style:none;margin:0;padding:0;display:grid;gap:6px;font-size:13px;max-height:280px;overflow:auto}
+.ev li{display:grid;grid-template-columns:4.6em minmax(0,1fr);gap:6px}
+.ev time{color:var(--sub);font-variant-numeric:tabular-nums}
+.ev .empty{color:var(--sub)}
+.legend{display:flex;gap:10px;flex-wrap:wrap;font-size:12.5px;color:var(--sub);margin-bottom:10px}
+@media(max-width:1280px){.behind{position:static}}
+</style>
+</head>
+<body>
+<header class="top">
+ <h1>바로옥션 멀티테넌트 운영 목업</h1>
+ <div class="who">지금 보는 사람 <span id="role" class="role r-apply">신청 업체</span><button type="button" class="reset" id="reset">처음부터 다시</button></div>
+</header>
+<div class="layout">
+ <nav class="rail" id="rail" aria-label="운영 단계"></nav>
+ <div class="stage">
+  <div class="hint" id="hint"></div>
+  <div class="win"><div class="bar"><i></i><i></i><i></i><span class="url" id="url"></span></div><div class="page" id="page"></div></div>
+  <div class="nav"><button type="button" id="prev">← 이전 단계</button><button type="button" class="n" id="next">다음 단계 →</button></div>
+  <p style="margin:0;font-size:13px;color:var(--sub)">마루경매스쿨 · (주)마루에듀 · 새솔 경매센터 등 업체와 사람, 물건, 수치는 모두 가상 예시입니다. 요금은 앞선 제안서의 제안값입니다.</p>
+ </div>
+ <aside class="behind" id="behind" aria-label="뒤에서 일어나는 일"></aside>
+</div>
+<div class="toast" id="toast" role="status"></div>
+
+<script>
+{
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const won=n=>n==null?'별도 협의':n.toLocaleString('ko-KR')+'원';
+const PLANS={co:{n:'코브랜드',m:400000,s:500000},wl:{n:'화이트라벨',m:900000,s:700000}};
+const MN={map:'지도',viol:'위반건축물',con:'컨설팅 의뢰',im:'IM 인계'};
+const BAD=/보장|확정\s*수익|무조건|원금|100%\s*수익|추천\s*종목/;
+const ITEMS=[
+ {t:'서울 강동구 근린상가 1층',p:'감정 12.4억 · 최저 7.9억(64%)',g:'임대 보유',sc:[38,62,81,44],cap:['8.1억','7.42억']},
+ {t:'경기 양평군 임야 3,214㎡',p:'감정 5.1억 · 최저 2.5억(49%)',g:'개발 가치',sc:[22,78,35,51],cap:['3.0억','2.71억']},
+ {t:'인천 미추홀구 다세대',p:'감정 2.3억 · 최저 1.6억(70%)',g:'공공 보상',sc:[84,40,46,30],cap:['1.9억','1.83억']}
+];
+const SAESOL={name:'새솔 경매센터',en:'SAESOL AUCTION',color:'#7a1f3d',accent:'#d4a72c',op:'새솔자산컨설팅',mail:'help@saesol.co.kr',host:'saesol.baroauction.com',menus:{map:1,viol:0,con:1,im:0},pw:'co',logo:null};
+
+const fresh=()=>({
+ plan:'wl',status:'none',appNo:'APX-2026-0142',
+ app:{co:'(주)마루에듀',biz:'123-45-67890',person:'김마루',email:'admin@maru-edu.kr',name:'마루경매스쿨',en:'MARU AUCTION SCHOOL',mode:'own',sub:'maru',own:'auction.maru-edu.kr',size:'100~300명'},
+ brand:{color:'#0f7b5f',accent:'#f2b705',op:'(주)마루에듀',ceo:'김마루',mail:'help@maru-edu.kr',hero:'수강생 실전 물건 분석실',logo:null},
+ menus:{map:1,viol:1,con:0,im:1},
+ payM:'card',agree1:false,agree2:false,prov:0,dns:false,running:false,wz:0,
+ join:'invite',members:[['김마루','admin@maru-edu.kr','관리자','활성'],['이강사','lee@maru-edu.kr','직원','활성'],['박수강','park.s@example.com','회원','활성'],['최수강','choi.s@example.com','회원','활성']],
+ sv:'login',si:0,autopay:false,stage:0,pilot:{maru:true,saesol:false},susp:false,
+ dk:{key:'',fp:'',probed:false,saved:false,fb:'platform',alert:true,vw:'',lim:{molit:10000,molitRent:1000,service:10000,kapt:1000}},
+ sim:{t:10,m:200,v:15,h:85,k:60,cap:40000},
+ ev:[],visited:[0]
+});
+let S=fresh(),cur=0,timer=null;
+
+const host=()=>S.app.mode==='own'?(S.app.own.trim().toLowerCase()||'auction.example.kr'):(S.app.sub.trim().toLowerCase()||'maru')+'.baroauction.com';
+const T=()=>({name:S.app.name||'서비스명',en:S.app.en,color:S.brand.color,accent:S.brand.accent,op:S.brand.op,mail:S.brand.mail,host:host(),menus:S.menus,pw:S.plan==='co'?'co':'small',logo:S.brand.logo,hero:S.brand.hero});
+const now=()=>{const d=new Date();return [d.getHours(),d.getMinutes(),d.getSeconds()].map(x=>String(x).padStart(2,'0')).join(':')};
+const log=t=>{S.ev.unshift([now(),t]);S.ev=S.ev.slice(0,30)};
+const featureOn=k=>S.stage>=3||(S.stage>=2&&!!S.pilot[k])||(k==='hq'&&S.stage>=1);
+const lum=h=>{const c=h.replace('#','').match(/../g)?.map(x=>parseInt(x,16)/255).map(v=>v<=.03928?v/12.92:((v+.055)/1.055)**2.4)||[0,0,0];return .2126*c[0]+.7152*c[1]+.0722*c[2]};
+const contrast=h=>(1.05)/(lum(h)+.05);
+
+/* ── tenant site renderer ── */
+function site(t,view,o={}){
+ const nav=['물건 찾기',...Object.keys(MN).filter(k=>t.menus[k]).map(k=>MN[k])];
+ const mark=t.logo?`<span class="mk img"><img src="${esc(t.logo)}" alt=""></span>`:`<span class="mk">${esc((t.name||'?').trim().charAt(0)||'?')}</span>`;
+ const pw=t.pw==='co'?'바로옥션 제공 · 기술 제공 ExitWise':t.pw==='none'?'':'기술 제공 ExitWise';
+ const top=`<div class="tb">${mark}<span class="lg"><b>${esc(t.name)}</b><small>${esc(t.en)}</small></span><nav>${view==='login'||view==='blocked'||view==='susp'?'':nav.map(n=>`<span>${esc(n)}</span>`).join('')}${o.user?'<span class="me">박수강 님</span>':''}</nav></div>`;
+ const foot=`<div class="ft"><b>${esc(t.name)}</b> · 운영 ${esc(t.op)} · 문의 ${esc(t.mail)} · <a href="#" onclick="return false" style="color:inherit">이용약관</a> · <a href="#" onclick="return false" style="color:inherit">개인정보처리방침</a>${pw?`<span class="pw">${esc(pw)}</span>`:''}</div>`;
+ let body='';
+ if(view==='login'){
+  body=`<div class="login"><div class="card"><div style="display:flex;gap:10px;align-items:center;margin-bottom:12px">${mark}<b class="brandf" style="font-size:18px;color:var(--t)">${esc(t.name)} 로그인</b></div>
+  <div class="fake">park.s@example.com</div><div class="fake">••••••••••</div>
+  <button class="btn p ${o.go?'go':''}" style="background:var(--t);border-color:var(--t);margin-top:8px" data-act="site-login">로그인</button>
+  <p class="muted" style="font-size:13px;margin:10px 0 0">처음이신가요? ${S.join==='open'?'회원가입':S.join==='domain'?'회사 메일로 가입':'운영사 초대 메일의 링크로 가입'} · 이 사이트는 ${esc(t.op)}가 운영합니다.</p>
+  ${o.cross?`<hr style="border:0;border-top:1px solid #e3e8f0;margin:14px 0"><button class="btn" style="width:100%" data-act="site-cross">다른 업체 회원 계정으로 로그인해 보기</button>`:''}</div></div>`;
+ }else if(view==='blocked'){
+  body=`<div class="blk"><div class="ic">!</div><h3 class="brandf" style="margin:0 0 6px">${esc(t.name)} 회원이 아닌 계정입니다</h3><p class="muted">jung@saesol.co.kr 은 <b>새솔 경매센터</b> 회원입니다. 업체마다 회원과 저장 자료가 따로라서 소속 업체 주소에서 로그인해야 합니다.</p><p><code>saesol.baroauction.com</code></p><button class="btn" data-act="site-back">로그인 화면으로</button></div>`;
+ }else if(view==='susp'){
+  body=`<div class="blk"><div class="ic" style="background:#9a5b00">∥</div><h3 class="brandf" style="margin:0 0 6px">${esc(t.name)} 서비스가 잠시 멈춰 있습니다</h3><p class="muted">운영사 사정으로 이용이 일시 중지되었습니다. 저장한 관심 물건과 자료는 그대로 보관되며, 재개되면 바로 다시 쓸 수 있습니다.</p><p>문의 ${esc(t.mail)}</p></div>`;
+ }else if(view==='item'){
+  const it=ITEMS[o.i||0];
+  const lab=['공공 보상','개발 가치','임대 보유','협상 매각'];
+  body=`<div class="pg" style="padding-top:16px"><button class="btn" data-act="site-home" style="min-height:36px;padding:0 12px;margin-bottom:10px">← 목록</button>
+  <h3 class="brandf">${esc(it.t)}</h3><p class="muted" style="margin:0 0 12px">${esc(it.p)} · 사건 2026타경 예시</p>
+  <div class="split"><div class="box"><h4 style="margin-top:0">출구 경로 점수</h4><div class="bars">${it.sc.map((v,k)=>`<div><span>${lab[k]}</span><i style="width:${v}%"></i><em>${v}</em></div>`).join('')}</div></div>
+  ${o.newf?`<div class="newf"><span class="pill new">NEW</span> <b>입찰 상한 v2</b><p style="margin:6px 0 4px">세후 수익 기준 상한 <b style="font-size:20px">${it.cap[1]}</b></p><p class="muted" style="margin:0;font-size:13px">보수 · 기준 · 낙관 세 시나리오 · 취득세 · 양도세 · 명도비 반영</p></div>`:`<div class="box"><b>입찰 상한</b><p style="margin:6px 0 4px">단일 계산 <b style="font-size:20px">${it.cap[0]}</b></p><p class="muted" style="margin:0;font-size:13px">세전 기준 · 시나리오 없음</p></div>`}</div></div>`;
+ }else{
+  body=`<div class="hs"><h4>${esc(t.hero||t.name+' 물건 분석')}</h4><div class="sb"><em>주소 · 사건번호 · 필지로 찾기</em><b>검색</b></div><div class="chips"><span>상가</span><span>토지 · 임야</span><span>주거</span><span>최저가 70% 이하</span></div></div>
+  <div class="its">${ITEMS.map((it,i)=>`<button class="it ${o.go&&i===0?'go':''}" data-act="site-item" data-i="${i}"><b>${esc(it.t)}</b><span class="pr">${esc(it.p)}</span><br><span class="tg">출구 · ${esc(it.g)}</span></button>`).join('')}</div>`;
+ }
+ return `<div class="ts" style="--t:${esc(t.color)};--a:${esc(t.accent)}">${top}${body}${view==='susp'?'':foot}</div>`;
+}
+const frame=(t,path,view,o)=>`<div class="win" style="border-radius:10px"><div class="bar"><i></i><i></i><i></i><span class="url"><b>https://</b>${esc(t.host)}${esc(path)}</span></div>${site(t,view,o)}</div>`;
+
+/* ── consoles ── */
+const HQM=[['hq','대시보드'],['review','신청함'],['provision','개통'],['datahq','공공데이터 관제'],['rollout','배포 · 기능'],['suspend','청구 · 연체']];
+const TNM=[['setup','브랜드 설정'],['members','회원'],['datakey','공공데이터 키'],['usage','사용량 · 청구'],['datausage','공공데이터 사용량']];
+function con(kind,active,body){
+ const ten=kind==='ten',m=ten?TNM:HQM,t=T();
+ const head=ten?`<span class="mk" style="--t:${esc(t.color)};--a:${esc(t.accent)};width:26px;height:26px;font-size:13px">${esc((t.name||'?').charAt(0))}</span>${esc(t.name)}<br><small style="font-weight:400;opacity:.8">관리자 콘솔</small>`:`<span class="mk" style="width:26px;height:26px;font-size:13px">B</span>바로옥션 본사<br><small style="font-weight:400;opacity:.8">B2B 운영 콘솔</small>`;
+ return `<div class="con ${ten?'ten':''}" style="--tc:${esc(t.color)}"><aside><div class="h">${head}</div>${m.map(([id,n])=>`<button class="${id===active?'on':''}" data-go="${id}">${n}</button>`).join('')}</aside><main>${body}</main></div>`;
+}
+const tenantRows=()=>{
+ const st=S.status==='live'?(S.susp?'':'')+'<span class="pill ok">운영</span>':S.status==='paid'?'<span class="pill wait">개통 중</span>':S.status==='approved'?'<span class="pill wait">결제 대기</span>':'<span class="pill off">신청 검토</span>';
+ return [
+  ['바로옥션(본사)','baroauction.com','본사','<span class="pill ok">운영</span>','1,248',null,'hq'],
+  [S.app.name,host(),PLANS[S.plan].n,st,S.status==='live'?'4':'—',PLANS[S.plan].m,'maru'],
+  ['새솔 경매센터','saesol.baroauction.com','코브랜드',S.susp?'<span class="pill bad">정지</span>':'<span class="pill bad">연체 30일</span>','86',400000,'saesol'],
+  ['한결부동산그룹(가맹 14곳)','auction.hangyeol-re.kr','엔터프라이즈','<span class="pill ok">운영</span>','1,020',2400000,'hangyeol']
+ ];
+};
+
+/* ── screens ── */
+const SC=[
+{id:'intro',act:'영업 · 신청',t:'도입 소개',role:['apply','신청 업체'],url:()=>'baroauction.com/b2b',
+ h:'업체가 도입 소개 페이지에서 등급을 고릅니다',p:'「화이트라벨로 신청」을 누르세요. 로그인 전 화면이라 금지 낱말(경매 · 공매 · 입찰 등)을 쓰지 않는 규칙이 그대로 적용됩니다.',
+ bh:[['n','바로옥션 B2B 소개 페이지 /b2b (등급 3종 · 신청 진입)'],['r','요금 정본: 본진 lib/b2b/standard-plan.ts 와 같은 축 — 청구 · 커미션 계산 재사용'],['r','로그인 전 화면 금지 낱말 검사(portal.test.ts)']],
+ r:()=>`<div class="pg" style="background:linear-gradient(160deg,#eaf1ff,#fff 60%)"><span class="pill new">바로옥션 for Business</span>
+ <h3 class="brandf" style="font-size:clamp(22px,3vw,30px);margin-top:10px">우리 회사 이름으로 여는<br>부동산 출구분석 플랫폼</h3>
+ <p class="muted" style="max-width:60ch">로고 · 도메인 · 바닥글을 업체 것으로 바꿔 회원에게 제공합니다. 데이터와 분석 기능은 본사가 매주 업그레이드하고, 모든 업체에 동시에 반영됩니다.</p>
+ <div class="tiers">
+  <div class="tier"><b>코브랜드</b><span class="amt">${won(400000)}<small class="muted" style="font-size:13px"> /월</small></span><span class="muted">셋업 ${won(500000)}</span><ul><li>업체.baroauction.com</li><li>로고 · 색 · 바닥글</li><li>「바로옥션 제공」 표기</li></ul><button class="btn" data-act="pick" data-p="co">코브랜드로 신청</button></div>
+  <div class="tier rec"><b>화이트라벨 · 권장</b><span class="amt">${won(900000)}<small class="muted" style="font-size:13px"> /월</small></span><span class="muted">셋업 ${won(700000)}</span><ul><li>업체 자체 도메인</li><li>메뉴 구성 · 첫 화면 문구</li><li>약관 운영사 = 업체</li></ul><button class="btn p go" data-act="pick" data-p="wl">화이트라벨로 신청</button></div>
+  <div class="tier"><b>엔터프라이즈</b><span class="amt">별도 협의</span><span class="muted">지점 · 가맹 묶음</span><ul><li>기술 제공 표기 숨김</li><li>본부 → 지점 그룹 청구</li><li>새 기능 파일럿 우선</li></ul><button class="btn" data-act="toast" data-m="엔터프라이즈는 상담 예약으로 진행됩니다. 이 목업은 화이트라벨 흐름을 따라갑니다.">상담 예약</button></div>
+ </div></div>`},
+
+{id:'apply',act:'영업 · 신청',t:'도입 신청서',role:['apply','신청 업체'],url:()=>'baroauction.com/b2b/apply',
+ h:'신청서를 채우면 견적이 바로 계산됩니다',p:'칸을 바꿔 보고, 주소 방식(자체 도메인 / 바로옥션 하위 주소)도 골라 보세요. 그다음 「신청하기」.',
+ bh:[['r','신청 표 b2b_applications · 자동 심사 lib/b2b/apply-screening.ts'],['n','신청서에 제품 칸 product = apx · 희망 주소 중복 확인'],['n','서비스명 · 첫 화면 문구 금지 낱말 검사'],['r','접수 메일(Resend) · 신청 담당자 메일 인증']],
+ r:()=>{const a=S.app,p=PLANS[S.plan];return `<div class="pg"><h3 class="brandf">바로옥션 도입 신청</h3><p class="muted">영업일 1일 안에 본사가 검토합니다.</p>
+ <div class="split"><div style="display:grid;gap:12px">
+  <div class="g2"><label class="f">회사명<input type="text" data-bind="app.co" value="${esc(a.co)}"></label><label class="f">사업자등록번호<input type="text" data-bind="app.biz" value="${esc(a.biz)}"></label></div>
+  <div class="g2"><label class="f">담당자<input type="text" data-bind="app.person" value="${esc(a.person)}"></label><label class="f">담당자 이메일<input type="email" data-bind="app.email" value="${esc(a.email)}"></label></div>
+  <div class="g2"><label class="f">회원에게 보일 서비스명<input type="text" data-bind="app.name" value="${esc(a.name)}"></label><label class="f">영문 표기<input type="text" data-bind="app.en" value="${esc(a.en)}"></label></div>
+  <div class="f">접속 주소<div class="radio"><label><input type="radio" name="mode" data-bind="app.mode" value="own" ${a.mode==='own'?'checked':''}>자체 도메인</label><label><input type="radio" name="mode" data-bind="app.mode" value="sub" ${a.mode==='sub'?'checked':''}>바로옥션 하위 주소</label></div></div>
+  ${a.mode==='own'?`<label class="f">자체 도메인<input type="text" data-bind="app.own" value="${esc(a.own)}"></label>`:`<label class="f">하위 주소<span style="display:flex;gap:6px;align-items:center"><input type="text" data-bind="app.sub" value="${esc(a.sub)}"><span class="muted" style="white-space:nowrap">.baroauction.com</span></span></label>`}
+  <div class="g2"><label class="f">등급<select data-bind="plan"><option value="wl" ${S.plan==='wl'?'selected':''}>화이트라벨</option><option value="co" ${S.plan==='co'?'selected':''}>코브랜드</option></select></label><label class="f">예상 회원 수<select data-bind="app.size">${['100명 이하','100~300명','300~1,000명','1,000명 이상'].map(x=>`<option ${a.size===x?'selected':''}>${x}</option>`).join('')}</select></label></div>
+ </div>
+ <div class="box soft" id="est">${estimate()}</div></div>
+ <div style="margin-top:16px;display:flex;gap:10px;flex-wrap:wrap"><button class="btn p go" data-act="apply-submit">신청하기</button><span class="muted" style="align-self:center;font-size:13px">신청 = 계약 아님 · 승인 뒤 셋업비 결제로 계약이 시작됩니다.</span></div></div>`},
+ live:()=>{const e=document.getElementById('est');if(e)e.innerHTML=estimate()}},
+
+{id:'quote',act:'영업 · 신청',t:'접수 · 견적서',role:['apply','신청 업체'],url:()=>`baroauction.com/b2b/quote/${S.appNo}`,
+ h:'접수 메일과 함께 견적서가 도착합니다',p:'업체가 받는 견적서입니다. 다음은 본사가 신청을 검토하는 화면입니다 — 「본사 신청함으로」.',
+ bh:[['r','견적서 PDF · 메일(본진 B2B 견적서 양식)'],['r','b2b_applications.status = pending'],['n','견적 항목에 바로옥션 상품 코드 apx_wl / apx_co']],
+ r:()=>{const p=PLANS[S.plan],vat=Math.round((p.s+p.m)*.1);return `<div class="pg" style="background:#eef1f6"><div class="doc">
+ <div style="display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap"><h3 class="brandf" style="margin:0">견적서</h3><span class="muted">${S.appNo} · 유효 30일</span></div>
+ <p style="margin:10px 0">수신 <b>${esc(S.app.co)}</b> ${esc(S.app.person)} 님 · 상품 <b>바로옥션 ${p.n}</b> · 주소 <code>${esc(host())}</code></p>
+ <div class="scroll"><table class="tbl"><thead><tr><th>항목</th><th>내용</th><th style="text-align:right">금액</th></tr></thead><tbody>
+ <tr><td>셋업비(1회)</td><td>도메인 · 브랜드 · 약관 개통</td><td class="n">${won(p.s)}</td></tr>
+ <tr><td>첫 달 이용료</td><td>회원 수 제한 없음 · 매달 청구</td><td class="n">${won(p.m)}</td></tr>
+ <tr><td>부가세</td><td>10%</td><td class="n">${won(vat)}</td></tr>
+ <tr><td><b>첫 결제 합계</b></td><td></td><td class="n"><b>${won(p.s+p.m+vat)}</b></td></tr></tbody></table></div>
+ <h4>진행 순서</h4><ol style="margin:0;padding-left:20px"><li>본사 검토 · 승인 (영업일 1일)</li><li>셋업비 결제 링크 메일</li><li>자동 개통 — ${S.app.mode==='own'?'DNS 한 줄 등록 후 1시간 안팎':'즉시'}</li><li>관리자 비밀번호 설정 → 브랜드 꾸미기 → 오픈</li></ol>
+ <div style="margin-top:16px"><button class="btn p go" data-go="review">본사 신청함으로 (본사 시점)</button></div></div></div>`}},
+
+{id:'review',act:'승인 · 계약 · 개통',t:'본사 신청함 · 승인',role:['hq','본사 운영자'],url:()=>'baroauction.com/admin/b2b/applications',
+ h:'본사가 자동 심사 결과를 보고 승인합니다',p:'오른쪽 상세에서 「승인」을 누르면 업체에 셋업비 결제 링크가 메일로 갑니다.',
+ bh:[['r','관리자 신청함 /admin/b2b · 승인 메일 approval-mail.ts'],['r','자동 심사: 사업자번호 형식 · 메일 인증 · 중복 신청'],['n','제품 필터(바로옥션) · 희망 도메인 소유 확인 안내'],['n','서비스명 금지 낱말 · 다른 업체와 이름 겹침 경고']],
+ r:()=>{const ap=S.status!=='pending'&&S.status!=='none';const name=S.app.name;const bad=BAD.test(name+' '+S.brand.hero);return con('hq','review',`<h3 class="brandf" style="margin:0 0 10px">신청함</h3>
+ <div class="split"><div class="box" style="padding:6px 10px"><div class="scroll"><table class="tbl"><thead><tr><th>신청</th><th>등급</th><th>상태</th></tr></thead><tbody>
+ <tr class="sel"><td><b>${esc(name)}</b><br><span class="muted" style="font-size:12.5px">${esc(S.app.co)} · 오늘</span></td><td>${PLANS[S.plan].n}</td><td>${ap?'<span class="pill ok">승인</span>':'<span class="pill wait">검토</span>'}</td></tr>
+ <tr><td>도담법무사사무소<br><span class="muted" style="font-size:12.5px">어제</span></td><td>코브랜드</td><td><span class="pill wait">결제 대기</span></td></tr>
+ <tr><td>한빛공인중개 연합<br><span class="muted" style="font-size:12.5px">3일 전</span></td><td>엔터프라이즈</td><td><span class="pill off">상담 예약</span></td></tr></tbody></table></div></div>
+ <div class="box"><h4 style="margin-top:0">${esc(name)} · ${S.appNo}</h4>
+ <p style="margin:0 0 8px">${esc(S.app.co)} · ${esc(S.app.person)} · ${esc(S.app.email)}<br>주소 <code>${esc(host())}</code> · 회원 ${esc(S.app.size)}</p>
+ <ul style="list-style:none;padding:0;margin:0;display:grid;gap:4px;font-size:14px">
+ <li><span class="ok-t">✓</span> 사업자번호 형식 · 휴폐업 조회</li><li><span class="ok-t">✓</span> 담당자 메일 인증</li><li><span class="ok-t">✓</span> 주소 중복 없음</li>
+ <li>${bad?'<span class="bad-t">✕</span> 서비스명 · 문구에 금지 낱말':'<span class="ok-t">✓</span> 서비스명 금지 낱말 없음'}</li>
+ <li>${S.app.mode==='own'?'<span class="wait-t">!</span> 자체 도메인 — 개통 때 DNS 등록 필요':'<span class="ok-t">✓</span> 하위 주소 — 즉시 개통'}</li></ul>
+ <div style="display:flex;gap:8px;margin-top:14px;flex-wrap:wrap">${ap?`<span class="ok-t" style="align-self:center">승인 완료 · 결제 링크 발송됨</span><button class="btn p go" data-go="pay">업체 결제 화면으로</button>`:`<button class="btn g go" data-act="approve" ${bad?'disabled':''}>승인</button><button class="btn" data-act="toast" data-m="보완 요청 메일이 담당자에게 갑니다(목업).">보완 요청</button>`}</div></div></div>`)}},
+
+{id:'pay',act:'승인 · 계약 · 개통',t:'셋업비 결제 · 계약',role:['apply','신청 업체'],url:()=>`baroauction.com/b2b/activate/${S.appNo}`,
+ h:'업체가 동의하고 셋업비를 결제하면 계약이 시작됩니다',p:'두 동의에 체크하고 결제하세요. 카드는 즉시, 계좌이체는 입금 확인 뒤 개통됩니다.',
+ bh:[['r','셋업비 결제 API /api/b2b/applications/[id]/setup-pay · KCP 카드 레일 card-pay-server.ts'],['r','라이선스 공고 LicenseNotice.tsx · 동의 판 기록'],['n','개인정보 처리위탁 동의: 업체 = 개인정보처리자, 본사 = 수탁자'],['r','결제 확정 → 개통 자동 시작(결제 선점한 쪽만)']],
+ r:()=>{const p=PLANS[S.plan],tot=Math.round((p.s+p.m)*1.1);const ok=S.agree1&&S.agree2;return `<div class="pg"><h3 class="brandf">${esc(S.app.name)} 개통 결제</h3>
+ <div class="split"><div class="box"><div class="scroll"><table class="tbl"><tbody><tr><td>셋업비</td><td class="n">${won(p.s)}</td></tr><tr><td>첫 달 이용료</td><td class="n">${won(p.m)}</td></tr><tr><td>부가세</td><td class="n">${won(Math.round((p.s+p.m)*.1))}</td></tr><tr><td><b>합계</b></td><td class="n"><b>${won(tot)}</b></td></tr></tbody></table></div>
+ <p class="muted" style="font-size:13px;margin:8px 0 0">카드는 한 건 100만 원 한도라 셋업비와 첫 달 이용료를 두 건으로 나눠 결제합니다.</p></div>
+ <div class="box"><div class="radio" style="margin-bottom:10px"><label><input type="radio" name="pm" data-bind="payM" value="card" ${S.payM==='card'?'checked':''}>카드</label><label><input type="radio" name="pm" data-bind="payM" value="bank" ${S.payM==='bank'?'checked':''}>법인 계좌이체</label></div>
+ <label class="chk"><input type="checkbox" data-bind="agree1" ${S.agree1?'checked':''}>바로옥션 B2B 라이선스 공고 · 서비스 이용계약에 동의합니다</label>
+ <label class="chk"><input type="checkbox" data-bind="agree2" ${S.agree2?'checked':''}>회원 개인정보 처리위탁 계약(업체 = 처리자, 본사 = 수탁자)에 동의합니다</label>
+ <button class="btn p ${ok?'go':''}" style="width:100%;margin-top:8px" data-act="pay" ${ok?'':'disabled'}>${S.payM==='card'?won(tot)+' 카드 결제':'입금 계좌 받기'}</button>
+ ${S.payM==='bank'?'<p class="muted" style="font-size:13px;margin:8px 0 0">입금이 확인되면 본사가 수납 처리하고 개통이 시작됩니다.</p>':''}</div></div></div>`}},
+
+{id:'provision',act:'승인 · 계약 · 개통',t:'자동 개통',role:['sys','시스템 자동'],url:()=>`baroauction.com/admin/b2b/provision/${S.appNo}`,
+ h:'결제가 확정되면 개통이 자동으로 진행됩니다',p:'「개통 시작」을 누르세요. 자체 도메인이면 업체가 DNS 한 줄을 넣을 때까지 도메인 단계에서 기다립니다.',
+ bh:[['r','provision.ts → RPC provision_b2b_tenant: tenants · tenant_plans · tenant_members 한 트랜잭션'],['n','tenant_domains(app = apx) + Vercel 도메인 API로 주소 추가 · 확인 뒤 인증서'],['r','카카오 지도 키 슬롯 assignKakaoSlot'],['n','약관 · 처리방침 · 환불정책을 업체 변수로 생성'],['r','관리자 비밀번호 설정 메일 owner-setup-invite.ts']],
+ r:()=>{const st=PSTEPS();const done=S.prov>=st.length;const waitDns=S.prov===2&&S.app.mode==='own'&&!S.dns;return con('hq','provision',`<h3 class="brandf" style="margin:0 0 4px">개통 · ${esc(S.app.name)}</h3><p class="muted" style="margin:0 0 12px">${S.appNo} · ${PLANS[S.plan].n} · <code>${esc(host())}</code></p>
+ <ol class="steps">${st.map((x,i)=>{const c=i<S.prov?'d':(i===S.prov&&waitDns)?'w':(i===S.prov&&S.running)?'a':'';return `<li class="${c}"><span class="s">${i<S.prov?'✓':i+1}</span><span><b>${esc(x[0])}</b><small>${esc(x[1])}</small></span><span>${i<S.prov?'<span class="pill ok">완료</span>':c==='w'?'<span class="pill wait">DNS 대기</span>':c==='a'?'<span class="pill new">진행</span>':''}</span></li>`}).join('')}</ol>
+ ${waitDns?`<div class="box" style="margin-top:12px;border-color:#ffb300"><b>업체 DNS에 한 줄 추가가 필요합니다</b><div class="scroll"><table class="tbl" style="margin:6px 0"><thead><tr><th>종류</th><th>이름</th><th>값</th></tr></thead><tbody><tr><td>CNAME</td><td><code>${esc(host().split('.')[0])}</code></td><td><code>cname.vercel-dns.com</code></td></tr></tbody></table></div><p class="muted" style="font-size:13px;margin:0 0 8px">같은 안내가 업체 담당자 메일로 갔습니다. 10분마다 자동으로 다시 확인합니다.</p><button class="btn p go" data-act="dns">업체가 DNS를 등록함 → 다시 확인</button></div>`:''}
+ <div style="margin-top:14px;display:flex;gap:10px;flex-wrap:wrap">${done?`<span class="ok-t" style="align-self:center">개통 완료 · ${esc(host())} 운영 시작</span><button class="btn p go" data-go="setup">업체 관리자 시점으로</button>`:S.running||waitDns?'':`<button class="btn p go" data-act="prov">개통 시작</button>`}</div>`)}},
+
+{id:'setup',act:'업체 세팅',t:'브랜드 설정',role:['ten','업체 관리자'],url:()=>`${host()}/manage/brand`,
+ h:'업체 관리자가 자기 브랜드로 꾸밉니다',p:'네 칸을 오가며 바꿔 보세요. 오른쪽 미리보기가 실제 회원 화면과 같습니다. 저장해도 배포는 없습니다 — DB 한 행입니다.',
+ bh:[['r','tenant_branding(로고 · 대표색 · 강조색 · 사이트 주소) · tenant_app_settings'],['n','바로옥션 전용 칸: 영문 표기 · 첫 화면 문구 · 메뉴 스위치'],['n','저장 때 명도 대비 · 금지 낱말 검사'],['r','저장하면 호스트 캐시(resolve.ts 5분) 무효화 → 즉시 반영']],
+ r:()=>{const t=T(),cr=contrast(S.brand.color),bad=BAD.test(S.brand.hero+' '+S.app.name);const tabs=['이름 · 로고','색','바닥글','메뉴 · 문구'];let f='';
+ if(S.wz===0)f=`<label class="f">서비스명<input type="text" data-bind="app.name" value="${esc(S.app.name)}"></label><label class="f">영문 표기<input type="text" data-bind="app.en" value="${esc(S.app.en)}"></label><label class="f">로고 파일(정사각 PNG · SVG)<input type="file" accept="image/png,image/svg+xml,image/jpeg,image/webp" data-act="logo"></label><p class="muted" style="font-size:13px;margin:0">올리지 않으면 서비스명 첫 글자로 마크를 자동으로 만듭니다.</p>${S.brand.logo?'<button class="btn" data-act="logo-clear">로고 지우기</button>':''}`;
+ if(S.wz===1)f=`<div class="g2"><label class="f">대표색<input type="color" data-bind="brand.color" value="${esc(S.brand.color)}"></label><label class="f">강조색<input type="color" data-bind="brand.accent" value="${esc(S.brand.accent)}"></label></div><p id="cr" style="margin:0">${crText(cr)}</p>`;
+ if(S.wz===2)f=`<label class="f">운영사(바닥글 · 약관)<input type="text" data-bind="brand.op" value="${esc(S.brand.op)}"></label><label class="f">대표자<input type="text" data-bind="brand.ceo" value="${esc(S.brand.ceo)}"></label><label class="f">회원 문의 메일<input type="email" data-bind="brand.mail" value="${esc(S.brand.mail)}"></label><p class="muted" style="font-size:13px;margin:0">이 값이 이용약관 · 개인정보처리방침의 「회사」 칸에도 들어갑니다.</p>`;
+ if(S.wz===3)f=`<div class="f">메뉴<div class="radio">${Object.keys(MN).map(k=>`<label><input type="checkbox" data-bind="menus.${k}" ${S.menus[k]?'checked':''}>${MN[k]}</label>`).join('')}</div></div><label class="f">첫 화면 문구<input type="text" data-bind="brand.hero" value="${esc(S.brand.hero)}"></label><p id="bw" style="margin:0;font-size:13.5px">${bad?'<span class="bad-t">「보장 · 확정 수익」 같은 낱말은 쓸 수 없습니다(유사투자자문 소지).</span>':'<span class="muted">금지 낱말 검사 통과</span>'}</p>`;
+ return con('ten','setup',`<h3 class="brandf" style="margin:0 0 10px">브랜드 설정</h3><div class="wiz">${tabs.map((x,i)=>`<button class="${S.wz===i?'on':''}" data-act="wz" data-i="${i}">${i+1}. ${x}</button>`).join('')}</div>
+ <div class="split"><div class="box" style="display:grid;gap:12px">${f}<div style="display:flex;gap:8px;flex-wrap:wrap">${S.wz<3?`<button class="btn" data-act="wz" data-i="${S.wz+1}">다음 칸</button>`:''}<button class="btn g ${S.wz===3?'go':''}" data-act="save-brand" ${bad?'disabled':''}>저장 · 바로 반영</button></div></div>
+ <div id="pv">${frame(t,'/','home',{user:true})}</div></div>`)},
+ live:()=>{const p=document.getElementById('pv');if(p)p.innerHTML=frame(T(),'/','home',{user:true});const c=document.getElementById('cr');if(c)c.innerHTML=crText(contrast(S.brand.color));const b=document.getElementById('bw'),bad=BAD.test(S.brand.hero+' '+S.app.name);if(b)b.innerHTML=bad?'<span class="bad-t">「보장 · 확정 수익」 같은 낱말은 쓸 수 없습니다(유사투자자문 소지).</span>':'<span class="muted">금지 낱말 검사 통과</span>';const s=document.querySelector('[data-act=save-brand]');if(s)s.disabled=bad}},
+
+{id:'members',act:'업체 세팅',t:'회원 · 가입 방식',role:['ten','업체 관리자'],url:()=>`${host()}/manage/members`,
+ h:'업체가 자기 회원을 받습니다 — 가입 방식도 업체가 정합니다',p:'가입 방식을 고르고, 메일을 넣어 초대해 보세요. 회원은 이 업체 주소에만 묶입니다.',
+ bh:[['r','직원 초대 · tenant_members(owner · admin · member)'],['n','가입하면 접속 주소의 업체로 귀속(signup_source = apx:업체)'],['n','가입 방식 스위치: 초대만 · 공개 가입 · 회사 메일 도메인 자동 승인'],['r','회원 수 제한 없음(본진 좌석 폐지 결정과 같은 규칙)']],
+ r:()=>con('ten','members',`<h3 class="brandf" style="margin:0 0 10px">회원</h3>
+ <div class="box" style="margin-bottom:12px"><div class="f">가입 방식<div class="radio"><label><input type="radio" name="jm" data-bind="join" value="invite" ${S.join==='invite'?'checked':''}>초대한 사람만</label><label><input type="radio" name="jm" data-bind="join" value="open" ${S.join==='open'?'checked':''}>누구나 가입</label><label><input type="radio" name="jm" data-bind="join" value="domain" ${S.join==='domain'?'checked':''}>회사 메일이면 자동 승인</label></div></div>
+ <p class="muted" style="font-size:13px;margin:8px 0 0">가입 주소 <code>https://${esc(host())}/signup</code></p></div>
+ <div class="box" style="margin-bottom:12px;display:flex;gap:8px;flex-wrap:wrap;align-items:end"><label class="f" style="flex:1 1 220px">초대할 메일<input type="email" id="inv" value="jeong.s@example.com"></label><button class="btn p go" data-act="invite">초대 보내기</button></div>
+ <div class="box" style="padding:6px 10px"><div class="scroll"><table class="tbl"><thead><tr><th>이름</th><th>메일</th><th>역할</th><th>상태</th></tr></thead><tbody>${S.members.map(m=>`<tr><td>${esc(m[0])}</td><td>${esc(m[1])}</td><td>${esc(m[2])}</td><td>${m[3]==='활성'?'<span class="pill ok">활성</span>':'<span class="pill wait">'+esc(m[3])+'</span>'}</td></tr>`).join('')}</tbody></table></div></div>
+ <div style="margin-top:12px"><button class="btn p go" data-go="datakey">다음: 공공데이터 키 등록</button></div>`)},
+
+{id:'datakey',act:'업체 세팅',t:'공공데이터 키 등록',role:['ten','업체 관리자'],url:()=>`${host()}/manage/data-key`,
+ h:'업체가 자기 공공데이터포털 키를 넣으면 회원 조회가 그 키로 먼저 나갑니다',p:'키를 넣고 「점검」 → 승인된 묶음을 확인 → 하루 한도와 「다 쓰면」 규칙을 정해 저장하세요. 검색 · 목록은 본사 적재라 키를 쓰지 않습니다.',
+ bh:[['r','표 public_data_keys(원문은 vault · 지문 6자리) · 등록 · 점검 data-key-manage.ts registerDataKey'],['r','묶음별 승인 점검 key-probe.ts · 하루 한도 daily_limits(기본 1,000)'],['r','남은 몫 = 한도 × 90% − 오늘 사용량 → 0 이하면 넘김(pickTenantKey)'],['n','바로옥션 /api/apx/* 라우트에 enterTenantDataKeys(업체) 배선 — 지금은 IM 생성 7곳만'],['n','「다 쓰면 저장된 자료만」 선택지 · 브이월드 업체 키(도메인 단위) 칸']],
+ r:()=>{const d=S.dk;const C=[['molit','국토교통부 실거래가(매매)','시세 비교 · 출구분석',1],['molitRent','국토교통부 전월세 실거래','임대 보유 수익',0],['service','건축물대장 · 토지이용 · 공시지가','물건 상세 · 위반건축물',1],['kapt','공동주택 단지 정보','아파트 상세',1],['onbid','온비드 · 예보 매물','물건 목록',-1]];
+ return con('ten','datakey',`<h3 class="brandf" style="margin:0 0 6px">공공데이터포털 인증키</h3><p class="muted" style="margin:0 0 12px">우리 회원의 실시간 조회에 쓸 키입니다. 등록하지 않아도 서비스는 돌아가지만, 본사 공용 키에는 업체별 하루 상한이 있습니다.</p>
+ <div class="box" style="margin-bottom:12px"><h4 style="margin-top:0">1. 활용신청할 API</h4><div class="scroll"><table class="tbl"><thead><tr><th>공공데이터</th><th>쓰는 화면</th><th>상태</th></tr></thead><tbody>${C.map(c=>`<tr><td>${c[1]}</td><td>${c[2]}</td><td>${c[3]<0?'<span class="pill off">본사 적재 · 키 불필요</span>':!d.probed?'<span class="pill off">점검 전</span>':c[3]?'<span class="pill ok">승인</span>':'<span class="pill bad">활용신청 필요</span>'}</td></tr>`).join('')}</tbody></table></div>
+ <p class="muted" style="font-size:13px;margin:8px 0 0">data.go.kr 에서 업체 명의로 API마다 활용신청합니다. 한도는 API마다 다르고, 운영계정 전환 · 트래픽 증량 신청으로 늘립니다.</p></div>
+ <div class="split"><div class="box" style="display:grid;gap:10px"><h4 style="margin:0">2. 키 등록 · 점검</h4>
+  <label class="f">일반 인증키(Decoding)<input type="text" id="dk-key" data-bind="dk.key" autocomplete="off" placeholder="공공데이터포털 마이페이지의 인증키" value="${esc(d.key)}"></label>
+  <button class="btn p ${d.probed?'':'go'}" data-act="dk-probe">점검</button>
+  ${d.probed?`<p style="margin:0" class="ok-t">지문 ${esc(d.fp)} · 4개 묶음 중 3개 승인 · 원문은 다시 보이지 않습니다</p>`:''}
+  <label class="f">브이월드 키(선택 · 도메인 ${esc(host())} 로 발급)<input type="text" data-bind="dk.vw" autocomplete="off" placeholder="없으면 본사 키 · 본사 몫 안에서" value="${esc(d.vw)}"></label></div>
+ <div class="box" style="display:grid;gap:10px"><h4 style="margin:0">3. 하루 한도 · 다 쓰면</h4>
+  <div class="g2">${[['molit','실거래(매매)'],['service','건축물 · 토지'],['molitRent','전월세'],['kapt','공동주택']].map(([k,n])=>`<label class="f">${n}<input type="text" inputmode="numeric" data-bind="dk.lim.${k}" value="${esc(d.lim[k])}"></label>`).join('')}</div>
+  <div class="f">그날 몫(한도의 90%)을 다 쓰면<div class="radio"><label><input type="radio" name="fb" data-bind="dk.fb" value="platform" ${d.fb==='platform'?'checked':''}>본사 공용 키로(상한 안에서)</label><label><input type="radio" name="fb" data-bind="dk.fb" value="cache" ${d.fb==='cache'?'checked':''}>저장된 자료만 보여 줌</label></div></div>
+  <label class="chk"><input type="checkbox" data-bind="dk.alert" ${d.alert?'checked':''}>80% 넘으면 관리자 메일</label>
+  <button class="btn g ${d.probed?'go':''}" data-act="dk-save" ${d.probed?'':'disabled'}>저장</button></div></div>
+ <div style="margin-top:12px"><button class="btn" data-go="site">회원 시점으로 사이트 열기</button></div>`)}},
+
+{id:'site',act:'서비스 운영',t:'회원이 쓰는 업체 사이트',role:['mem','업체 회원'],url:()=>`${host()}${S.sv==='item'?'/item/2026-1':S.sv==='home'?'/':'/login'}`,
+ h:'회원은 업체 사이트만 봅니다 — 데이터는 모든 업체가 같습니다',p:'로그인 → 물건 → 상세로 들어가 보세요. 로그인 화면의 「다른 업체 회원 계정으로」도 눌러 보세요.',
+ bh:[['n','proxy.ts 가 접속 주소 → 업체 브랜드를 찾아 화면에 씀'],['r','물건 · 실거래 · 규제 데이터 /api/platform/apx/* — 모든 업체 공통'],['n','다른 업체 회원 로그인 차단(소속 업체 불일치)'],['n','관심 물건 · 고객 의뢰서 표에 tenant_id — 업체끼리 안 보임']],
+ r:()=>`<div style="padding:12px;background:#dfe5ee">${frame(T(),S.sv==='item'?'/item/2026-1':S.sv==='home'?'/':'/login',S.sv,{user:S.sv==='home'||S.sv==='item',i:S.si,go:true,cross:true,newf:featureOn('maru')})}</div>`},
+
+{id:'usage',act:'서비스 운영',t:'사용량 · 청구',role:['ten','업체 관리자'],url:()=>`${host()}/manage/billing`,
+ h:'업체는 사용량과 청구서를 콘솔에서 봅니다',p:'카드 자동결제를 켜 보세요. 매달 기한 3일 전부터 자동으로 청구됩니다.',
+ bh:[['r','월 청구서 b2b_invoices · 월 생성 invoice-generate.ts'],['r','카드 자동결제 b2b_card_mandates · 크론 b2b-card-auto(10:17)'],['n','바로옥션 사용량 집계: 회원 · 물건 조회 · 분석 리포트 · IM 인계'],['r','세금계산서 · 영수증 · 독촉 메일']],
+ r:()=>{const p=PLANS[S.plan];const wk=[52,61,74,88];return con('ten','usage',`<h3 class="brandf" style="margin:0 0 10px">사용량 · 청구 <span class="muted" style="font-size:14px">2027년 1월</span></h3>
+ <div class="kp"><div><b>${S.members.length+124}</b><span>활성 회원</span></div><div><b>4,812</b><span>물건 조회</span></div><div><b>236</b><span>출구분석 리포트</span></div><div><b>18</b><span>IM 인계</span></div></div>
+ <div class="split" style="margin-top:12px"><div class="box" style="--t:${esc(S.brand.color)}"><h4 style="margin-top:0">주별 활성 회원</h4><div class="bars">${wk.map((v,i)=>`<div><span>${i+1}주</span><i style="width:${v}%"></i><em>${Math.round(v*1.45)}</em></div>`).join('')}</div></div>
+ <div class="box"><h4 style="margin-top:0">청구서</h4><div class="scroll"><table class="tbl"><tbody><tr><td>셋업비</td><td class="n">${won(p.s)}</td><td><span class="pill ok">결제</span></td></tr><tr><td>12월 이용료</td><td class="n">${won(p.m)}</td><td><span class="pill ok">결제</span></td></tr><tr><td>1월 이용료</td><td class="n">${won(p.m)}</td><td>${S.autopay?'<span class="pill new">자동결제 예정</span>':'<span class="pill wait">기한 1-10</span>'}</td></tr></tbody></table></div>
+ <label class="chk" style="margin-top:8px"><input type="checkbox" data-bind="autopay" ${S.autopay?'checked':''}><span><b>카드 자동결제</b> · 기한 3일 전부터 하루 한 번, 최대 3번</span></label>${S.autopay?'':'<span class="go" style="display:inline-block;border-radius:6px;padding:0 4px;font-size:13px">↑ 눌러 보세요</span>'}</div></div>`)}},
+
+{id:'datausage',act:'서비스 운영',t:'공공데이터 사용량',role:['ten','업체 관리자'],url:()=>`${host()}/manage/data-usage`,
+ h:'회원 조회 2만 건 중 93%는 공공데이터를 부르지 않고 처리됩니다',p:'오늘 조회가 어디서 처리됐는지(적재 · 캐시 · 업체 키 · 공용 키)와 묶음별 남은 몫을 봅니다.',
+ bh:[['r','호출 1번 = 1 로 세는 dataKeyFetch · 표 public_data_key_usage_daily(키 · 업체 · 묶음 · 날짜)'],['r','80% 알림 · 매일 점검 크론 public-data-key-watch(09:17)'],['r','증량 근거: 최근 사용량 기록'],['n','바로옥션 화면 「적재 · 캐시로 처리」 집계(호출 0 조회 수)']],
+ r:()=>{const d=S.dk,key=d.saved;const use={molit:key?3120:0,service:key?2240:0,molitRent:0,kapt:key?410:0};const L=[['molit','실거래(매매)'],['service','건축물 · 토지'],['kapt','공동주택'],['molitRent','전월세']];
+ const src=key?[['적재된 목록 · 보강 자료(호출 0)',71,'#0f7b4f'],['공유 캐시(호출 0)',22,'#2f9e74'],['업체 키 호출',6,'#0056d2'],['공용 키 호출',1,'#9aa6bb']]:[['적재된 목록 · 보강 자료(호출 0)',71,'#0f7b4f'],['공유 캐시(호출 0)',22,'#2f9e74'],['공용 키 호출(상한 1,000)',7,'#c62828']];
+ const hr=[2,1,1,0,0,1,3,9,18,26,31,29,24,27,33,30,26,22,19,15,12,8,5,3];
+ return con('ten','datausage',`<h3 class="brandf" style="margin:0 0 10px">공공데이터 사용량 <span class="muted" style="font-size:14px">오늘 · 한국 시각</span></h3>
+ <div class="kp"><div><b>21,480</b><span>회원 조회(상세 · 시세)</span></div><div><b>93%</b><span>호출 없이 처리</span></div><div><b>${key?'1,386':'—'}</b><span>업체 키 호출</span></div><div><b class="${key?'':'bad-t'}">${key?'214':'1,000'}</b><span>공용 키 호출${key?'':' · 상한 도달'}</span></div></div>
+ <div class="box" style="margin-top:12px"><h4 style="margin-top:0">조회가 처리된 곳</h4><div style="display:flex;height:22px;border-radius:6px;overflow:hidden">${src.map(x=>`<span title="${x[0]}" style="width:${x[1]}%;background:${x[2]}"></span>`).join('')}</div>
+ <div style="display:flex;gap:14px;flex-wrap:wrap;margin-top:8px;font-size:13px">${src.map(x=>`<span><i style="display:inline-block;width:10px;height:10px;border-radius:2px;background:${x[2]};margin-right:5px"></i>${x[0]} ${x[1]}%</span>`).join('')}</div></div>
+ <div class="split" style="margin-top:12px"><div class="box"><h4 style="margin-top:0">업체 키 묶음별 오늘 몫</h4>${key?L.map(([k,n])=>{const lim=+d.lim[k]||1000,u=use[k],pct=Math.min(100,u/lim*100);return `<div style="margin:8px 0"><div style="display:flex;justify-content:space-between;font-size:13.5px"><span>${n}</span><span class="${pct>=80?'wait-t':''}">${u.toLocaleString('ko-KR')} / ${lim.toLocaleString('ko-KR')}</span></div><div style="position:relative;height:10px;background:#e9edf3;border-radius:5px"><span style="position:absolute;inset:0 auto 0 0;width:${pct}%;background:${pct>=80?'#d97706':'#0056d2'};border-radius:5px"></span><span style="position:absolute;left:90%;top:-3px;bottom:-3px;width:2px;background:#c62828" title="90% 몫"></span></div></div>`}).join('')+'<p class="muted" style="font-size:12.5px;margin:6px 0 0">빨간 선 = 그날 몫(90%) · 넘으면 '+(d.fb==='cache'?'저장된 자료만':'공용 키')+'</p>':`<p class="bad-t" style="margin:0 0 8px">업체 키가 없어 공용 키 상한(하루 1,000)에 14:20 도달 — 이후 실시간 시세는 「저장된 자료」로 보였습니다.</p><button class="btn p go" data-go="datakey">업체 키 등록하기</button>`}</div>
+ <div class="box" style="--t:#0056d2"><h4 style="margin-top:0">시간대별 호출(업체 키 + 공용 키)</h4><div style="display:flex;align-items:flex-end;gap:2px;height:110px">${hr.map((v,i)=>`<span title="${i}시" style="flex:1;height:${v*3}px;background:${i>=8&&i<=18?'#0056d2':'#9aa6bb'};border-radius:2px 2px 0 0"></span>`).join('')}</div><div style="display:flex;justify-content:space-between;font-size:12px;color:#5b6782"><span>0시</span><span>12시</span><span>23시</span></div>
+ <button class="btn" style="margin-top:10px" data-act="toast" data-m="최근 30일 묶음별 사용량 CSV(증량 신청 근거)를 내려받습니다 — 목업.">증량 신청 근거 내려받기</button></div></div>`)}},
+
+{id:'hq',act:'서비스 운영',t:'본사 대시보드',role:['hq','본사 운영자'],url:()=>'baroauction.com/admin/b2b',
+ h:'본사는 모든 업체를 한 표에서 봅니다',p:'방금 개통한 업체가 목록에 들어와 매출(MRR)에 더해졌습니다. 다음은 새 기능 배포입니다.',
+ bh:[['r','업체 목록 · 기관 그룹 /admin/b2b'],['n','제품 칸(바로옥션 · IM)으로 나눠 보기 · MRR 집계'],['r','연체 표지는 독촉 규칙 dunningPlan 이 정함']],
+ r:()=>{const rows=tenantRows();const mrr=rows.filter(r=>r[5]&&!(r[6]==='saesol'&&S.susp)&&(r[6]!=='maru'||S.status==='live')).reduce((a,r)=>a+r[5],0);return con('hq','hq',`<h3 class="brandf" style="margin:0 0 10px">대시보드 · 바로옥션 B2B</h3>
+ <div class="kp"><div><b>${rows.filter(r=>r[6]!=='hq'&&(r[6]!=='maru'||S.status==='live')).length}</b><span>운영 업체</span></div><div><b>${(mrr/10000).toLocaleString('ko-KR')}만</b><span>월 반복 매출(MRR)</span></div><div><b>${S.status==='live'?1:0}</b><span>이번 달 신규</span></div><div><b class="bad-t">${S.susp?0:1}</b><span>연체</span></div></div>
+ <div class="box" style="margin-top:12px;padding:6px 10px"><div class="scroll"><table class="tbl"><thead><tr><th>업체</th><th>주소</th><th>등급</th><th>상태</th><th style="text-align:right">회원</th><th style="text-align:right">월 요금</th></tr></thead><tbody>${rows.map(r=>`<tr class="${r[6]==='maru'?'sel':''}"><td><b>${esc(r[0])}</b></td><td><code>${esc(r[1])}</code></td><td>${r[2]}</td><td>${r[3]}</td><td class="n">${r[4]}</td><td class="n">${r[5]?won(r[5]):'—'}</td></tr>`).join('')}</tbody></table></div></div>
+ <div style="margin-top:12px;display:flex;gap:8px;flex-wrap:wrap"><button class="btn p go" data-go="datahq">공공데이터 관제 보기</button><button class="btn" data-go="rollout">새 기능 배포하러 가기</button><button class="btn" data-go="suspend">연체 업체 보기</button></div>`)}},
+
+{id:'datahq',act:'서비스 운영',t:'공공데이터 관제',role:['hq','본사 운영자'],url:()=>'baroauction.com/admin/b2b/public-data',
+ h:'본사는 공용 키를 지키고, 업체 수가 늘수록 업체 키로 용량이 늘어납니다',p:'아래 계산기 숫자를 바꿔 보세요. 「설계 없음」은 조회마다 원천을 부를 때, 「4층 설계」는 적재 · 캐시 · 업체 키를 거칠 때입니다.',
+ bh:[['r','브이월드 하루 한도 40,000 · 크론 몫 70%(vworld-budget-rules.ts) — 2026-11-17 · 18 한도 111% · 135% 초과 실측'],['r','같은 키 동시 조회 묶기 shareInFlight · TTL 캐시 public_data_cache'],['r','업체 · 키 · 묶음별 사용량 public_data_key_usage_daily'],['n','키 없는 업체의 공용 키 하루 상한(등급별) · 넘으면 「저장된 자료만」'],['n','캐시 키에 업체를 넣지 않는 규칙 시험(공공데이터는 모든 업체가 같은 값)']],
+ r:()=>{const dkOn=S.dk.saved;const rows=[['바로옥션(본사)','공용(본사)','6,210','—','6,210','—','ok'],[S.app.name,dkOn?'등록 · 지문 '+S.dk.fp:'없음',dkOn?'1,600':'1,000',dkOn?'1,386':'0',dkOn?'214':'1,000','1,000',dkOn?'ok':'cap'],['새솔 경매센터','없음','1,940','0','1,000','1,000','cap'],['한결부동산그룹','기관 그룹 키(본부)','8,820','8,820','0','—','ok']];
+ return con('hq','datahq',`<h3 class="brandf" style="margin:0 0 10px">공공데이터 관제 <span class="muted" style="font-size:14px">오늘</span></h3>
+ <div class="kp"><div><b>46%</b><span>브이월드 공용 18,240 / 40,000</span></div><div><b>25%</b><span>실거래 공용 2,480 / 10,000</span></div><div><b>${dkOn?2:1} / 3</b><span>업체 키 등록</span></div><div><b>93%</b><span>호출 없이 처리된 조회</span></div></div>
+ <div class="box" style="margin-top:12px;padding:6px 10px"><div class="scroll"><table class="tbl"><thead><tr><th>업체</th><th>업체 키</th><th style="text-align:right">실시간 호출</th><th style="text-align:right">업체 키</th><th style="text-align:right">공용 키</th><th style="text-align:right">공용 상한</th><th>상태</th></tr></thead><tbody>${rows.map(r=>`<tr><td><b>${esc(r[0])}</b></td><td>${esc(r[1])}</td><td class="n">${r[2]}</td><td class="n">${r[3]}</td><td class="n">${r[4]}</td><td class="n">${r[5]}</td><td>${r[6]==='ok'?'<span class="pill ok">정상</span>':'<span class="pill wait">상한 도달</span>'}</td></tr>`).join('')}</tbody></table></div></div>
+ <div class="box" style="margin-top:12px"><h4 style="margin-top:0">하루 호출 계산기</h4><div class="g2">${[['t','업체 수'],['m','업체당 활성 회원'],['v','회원당 하루 상세 조회'],['h','캐시 적중률 %'],['k','업체 키 등록 비율 %'],['cap','공용 키 하루 한도']].map(([k,n])=>`<label class="f">${n}<input type="text" inputmode="numeric" data-bind="sim.${k}" value="${esc(S.sim[k])}"></label>`).join('')}</div><div id="simout" style="margin-top:12px">${simOut(S.sim)}</div></div>`)},
+ live:()=>{const o=document.getElementById('simout');if(o)o.innerHTML=simOut(S.sim)}},
+
+{id:'rollout',act:'중앙 업그레이드 · 관리',t:'배포 · 기능 단계 켜기',role:['hq','본사 운영자'],url:()=>'baroauction.com/admin/b2b/features',
+ h:'코드는 한 번 배포, 기능은 단계별로 켭니다',p:'단계 버튼을 차례로 눌러 보세요. 파일럿에 넣을 업체도 고를 수 있습니다. 「모두 끄기」는 즉시 되돌리기입니다.',
+ bh:[['r','Vercel 프로젝트 하나 apx-exitwise-io · main 푸시 = 모든 업체 같은 버전'],['n','기능 스위치: tenant_app_settings 에 apx_features 칸 · 판정 함수 하나'],['n','빌드 관문: 화면 코드에 브랜드 글자 · 도메인 하드코딩 금지 검사'],['r','업체 설정(로고 · 색 · 메뉴)은 DB 행이라 배포가 건드리지 않음']],
+ r:()=>{const stg=[['배포됨','모든 업체 같은 코드 · 스위치 꺼짐'],['본사에서 켜기','baroauction.com 만'],['파일럿','고른 업체만'],['전체','모든 업체']];const names={hq:'바로옥션(본사)',maru:S.app.name,saesol:'새솔 경매센터',hangyeol:'한결부동산그룹'};return con('hq','rollout',`<h3 class="brandf" style="margin:0 0 4px">배포 · 기능</h3><p class="muted" style="margin:0 0 12px">현재 배포 <b>v2027.01.06-1</b> · 모든 업체 동일 · 새 기능 <b>입찰 상한 v2</b>(세후 수익 기준 · 시나리오 3종)</p>
+ <div class="pipe">${stg.map((s,i)=>`<div class="${S.stage>=i?'on':''}"><b>${i+1}. ${s[0]}</b><span class="muted" style="font-size:13px">${s[1]}</span>${i>0?`<br><button class="btn ${S.stage===i-1?'p go':''}" style="margin-top:8px;min-height:38px" data-act="stage" data-s="${i}" ${S.stage>=i?'disabled':''}>${S.stage>=i?'켜짐':'켜기'}</button>`:''}</div>`).join('')}</div>
+ <div class="split" style="margin-top:12px"><div class="box"><h4 style="margin-top:0">파일럿 업체</h4><label class="chk"><input type="checkbox" data-bind="pilot.maru" ${S.pilot.maru?'checked':''}>${esc(S.app.name)}</label><label class="chk"><input type="checkbox" data-bind="pilot.saesol" ${S.pilot.saesol?'checked':''}>새솔 경매센터</label><button class="btn r" style="margin-top:8px" data-act="stage" data-s="0" ${S.stage===0?'disabled':''}>모두 끄기(즉시 되돌림)</button></div>
+ <div class="box" style="padding:6px 10px"><div class="scroll"><table class="tbl"><thead><tr><th>업체</th><th>버전</th><th>입찰 상한 v2</th></tr></thead><tbody>${['hq','maru','saesol','hangyeol'].map(k=>`<tr><td>${esc(names[k])}</td><td>v2027.01.06-1</td><td>${featureOn(k)?'<span class="pill new">켜짐</span>':'<span class="pill off">꺼짐</span>'}</td></tr>`).join('')}</tbody></table></div></div></div>
+ ${S.stage>=2?`<div style="margin-top:12px"><button class="btn p" data-go="verify">업체 화면에서 확인하기</button></div>`:''}`)}},
+
+{id:'verify',act:'중앙 업그레이드 · 관리',t:'업체 화면 반영 확인',role:['mem','업체 회원'],url:()=>`${host()}/item/2026-1`,
+ h:'같은 시각, 두 업체 회원이 보는 같은 물건',p:'브랜드는 그대로, 기능은 스위치대로 갈립니다. 앞 단계로 돌아가 단계를 바꾸면 여기도 바뀝니다.',
+ bh:[['r','두 주소 모두 같은 배포 · 같은 데이터'],['n','기능 판정은 서버에서 업체마다(화면이 보낸 값을 믿지 않음)'],['r','업체 브랜드 · 메뉴는 개통 때 저장한 DB 값 그대로']],
+ r:()=>`<div style="padding:12px;background:#dfe5ee;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr));gap:12px">${frame(T(),'/item/2026-1','item',{user:true,i:0,newf:featureOn('maru')})}${frame(SAESOL,'/item/2026-1','item',{user:true,i:0,newf:featureOn('saesol')})}</div>
+ <div class="pg" style="padding-top:8px"><p style="margin:0">지금 단계: <b>${['배포됨(꺼짐)','본사만','파일럿','전체'][S.stage]}</b> · ${esc(S.app.name)} ${featureOn('maru')?'<span class="pill new">새 기능</span>':'<span class="pill off">기존</span>'} · 새솔 ${featureOn('saesol')?'<span class="pill new">새 기능</span>':'<span class="pill off">기존</span>'}</p>
+ <div style="margin-top:10px;display:flex;gap:8px;flex-wrap:wrap"><button class="btn" data-go="rollout">단계 바꾸러 가기</button><button class="btn p go" data-go="suspend">다음: 연체 업체 처리</button></div></div>`},
+
+{id:'suspend',act:'중앙 업그레이드 · 관리',t:'연체 · 정지 · 재개',role:['hq','본사 운영자'],url:()=>'baroauction.com/admin/b2b/billing',
+ h:'연체가 이어지면 정해진 순서로 정지하고, 입금되면 바로 재개합니다',p:'「정지 실행」을 누르면 오른쪽 업체 사이트가 바뀝니다. 「입금 확인 · 재개」로 되돌려 보세요.',
+ bh:[['r','독촉 규칙 billing-followup.ts dunningPlan · 독촉 메일'],['r','정지 안내 TenantSuspension(resolve.ts) · 사유 payment_overdue'],['n','바로옥션 정지 화면 · 회원 자료 보존(해지 시 삭제 기한은 계약서에)'],['r','정지 · 재개 감사 기록']],
+ r:()=>{const tl=[['D+0','청구서 발송'],['D+3','기한 안내'],['D+10','독촉 메일'],['D+20','정지 예고'],['D+30','정지 판단']];return con('hq','suspend',`<h3 class="brandf" style="margin:0 0 4px">청구 · 연체</h3><p class="muted" style="margin:0 0 12px">새솔 경매센터 · 12월 이용료 ${won(400000)} · 기한 12-10 · 오늘 D+30</p>
+ <div class="tl">${tl.map(x=>`<div class="d"><b>${x[0]}</b>${x[1]}</div>`).join('')}</div>
+ <div class="split" style="margin-top:12px"><div class="box"><p style="margin:0 0 8px">상태 ${S.susp?'<span class="pill bad">정지</span>':'<span class="pill wait">연체 30일</span>'}</p><p class="muted" style="font-size:13.5px;margin:0 0 10px">정지해도 회원 · 관심 물건 · 의뢰서는 지우지 않습니다. 로그인 화면 대신 안내 화면만 보입니다.</p>
+ ${S.susp?`<button class="btn g go" data-act="resume">입금 확인 · 즉시 재개</button>`:`<button class="btn r go" data-act="suspend">정지 실행</button>`}</div>
+ <div>${frame(SAESOL,'/',S.susp?'susp':'login',{})}</div></div>
+ <div class="box soft" style="margin-top:12px"><b>여기까지가 한 업체의 한 사이클입니다.</b> 신청 → 승인 → 결제 → 자동 개통 → 브랜드 → 회원 → 이용 → 청구 → 중앙 업그레이드 → 연체 관리. <button class="btn" style="margin-left:6px" data-act="restart">처음부터 다시 보기</button></div>`)}}
+];
+const PSTEPS=()=>[
+ ['업체 만들기','tenants · tenant_plans · 요금 '+PLANS[S.plan].n],
+ ['관리자 계정 연결',S.app.email+' → tenant_members(owner)'],
+ ['도메인 연결',S.app.mode==='own'?host()+' · Vercel에 추가 · DNS 확인':host()+' · 와일드카드라 즉시'],
+ ['HTTPS 인증서','Vercel 자동 발급'],
+ ['카카오 지도 키','키 슬롯 배정 · 도메인 등록'],
+ ['약관 · 처리방침 · 환불정책','운영사 '+S.brand.op+' 로 채워 생성'],
+ ['관리자 초대 메일','비밀번호 설정 링크 발송']
+];
+function sim(p){const n=x=>Math.max(0,+String(x).replace(/[^0-9.]/g,'')||0);const T=n(p.t),M=n(p.m),V=n(p.v),h=Math.min(100,n(p.h))/100,k=Math.min(100,n(p.k))/100,cap=n(p.cap)||1;
+ const views=T*M*V,none=views*6,cron=600*6,live=views*.2*3*(1-h),plat=cron+live*(1-k),perT=T*k>0?live*k/(T*k):0;
+ const burn=c=>c<=cap?null:(()=>{const hrs=14*cap/c,m=Math.round((8+hrs)*60);return String(Math.floor(m/60)).padStart(2,'0')+':'+String(m%60).padStart(2,'0')})();
+ return {views,none,cron,live,plat,perT,cap,bNone:burn(none),bPlat:burn(plat)}}
+function simOut(p){const r=sim(p),mx=Math.max(r.none,r.cap)*1.05,f=x=>Math.round(x).toLocaleString('ko-KR'),w=x=>Math.max(.6,x/mx*100);
+ const row=(l,v,c,note)=>`<div style="display:grid;grid-template-columns:7.5em minmax(0,1fr);gap:10px;align-items:center;margin:6px 0"><span style="font-size:13.5px;font-weight:700">${l}</span><div style="position:relative;height:26px;background:#eef1f6;border-radius:6px"><span style="position:absolute;inset:0 auto 0 0;width:${w(v)}%;background:${c};border-radius:6px"></span><span style="position:absolute;left:${r.cap/mx*100}%;top:-4px;bottom:-4px;width:2px;background:#16213a"></span><span style="position:absolute;left:8px;top:3px;font-size:13px;font-weight:800;color:${v/mx>.3?'#fff':'#16213a'}">${f(v)}건 ${note}</span></div></div>`;
+ return `<p style="margin:0 0 6px;font-size:14px">하루 상세 조회 <b>${f(r.views)}</b>건 · 검은 선 = 공용 키 한도 ${f(r.cap)}</p>
+ ${row('설계 없음',r.none,'#c62828',r.bNone?'· '+r.bNone+' 소진':'')}
+ ${row('4층 설계 · 공용',r.plat,'#0f7b4f',r.bPlat?'· '+r.bPlat+' 소진':'· 한도 '+Math.round(r.plat/r.cap*100)+'%')}
+ <p class="muted" style="font-size:12.5px;margin:6px 0 0">공용 = 새 물건 보강 크론 ${f(r.cron)}(하루 신규 600건 × 6) + 키 없는 업체 실시간 ${f(r.live*(1-(Math.min(100,+p.k||0)/100)))}. 업체 키 하나당 하루 약 <b>${f(r.perT)}</b>건(기본 한도 1,000). 가정: 상세 조회의 20%만 실시간 호출(3건) · 나머지는 적재 자료 · 이용 시간 08~22시 고르게.</p>`}
+function estimate(){const p=PLANS[S.plan];return `<h4 style="margin-top:0">예상 견적 · ${p.n}</h4><div class="scroll"><table class="tbl"><tbody><tr><td>셋업비(1회)</td><td class="n">${won(p.s)}</td></tr><tr><td>월 이용료</td><td class="n">${won(p.m)}</td></tr><tr><td>회원 수</td><td class="n">제한 없음</td></tr></tbody></table></div><p class="muted" style="font-size:13px;margin:8px 0 0">부가세 별도 · 접속 주소 <code>${esc(host())}</code>${S.app.mode==='own'?' · 개통 때 DNS 한 줄 필요':''}</p>`}
+function crText(cr){return cr<4.5?`<span class="wait-t">흰 글자 대비 ${cr.toFixed(1)}:1 — 기준 4.5:1 미만이라 저장 때 조금 진하게 보정합니다.</span>`:`<span class="ok-t">흰 글자 대비 ${cr.toFixed(1)}:1 · 통과</span>`}
+
+/* ── shell ── */
+const $=i=>document.getElementById(i);
+const idx=id=>Math.max(0,SC.findIndex(s=>s.id===id));
+function prime(i){
+ if(i>=3&&S.status==='none'){S.status='pending';log('신청 접수 '+S.appNo+' (자동 채움)')}
+ if(i>=4&&S.status==='pending'){S.status='approved';log('승인됨 (자동 채움)')}
+ if(i>=5&&S.status==='approved'){S.status='paid';S.agree1=S.agree2=true;log('셋업비 결제 확정 (자동 채움)')}
+ if(i>=6&&S.status==='paid'){stopTimer();S.prov=PSTEPS().length;S.dns=true;S.status='live';log('개통 완료 (자동 채움)')}
+}
+function stopTimer(){if(timer){clearTimeout(timer);timer=null}S.running=false}
+function go(id,push=true){
+ const i=idx(id);if(i!==5)stopTimer();prime(i);cur=i;if(!S.visited.includes(i))S.visited.push(i);
+ if(push&&location.hash!=='#'+SC[i].id)history.replaceState(null,'','#'+SC[i].id);
+ render();window.scrollTo({top:0,behavior:'instant'});save();
+}
+function render(){
+ const s=SC[cur];
+ $('rail').innerHTML=[...new Set(SC.map(x=>x.act))].map(a=>`<h2>${a}</h2>`+SC.map((x,i)=>x.act===a?`<button type="button" data-go="${x.id}" class="${S.visited.includes(i)&&i!==cur?'done':''}" ${i===cur?'aria-current="step"':''}><span class="no">${i+1}</span><span>${x.t}<small>${x.role[1]}</small></span></button>`:'').join('')).join('');
+ const rc={apply:'r-apply',hq:'r-hq',ten:'r-ten',mem:'r-mem',sys:'r-sys'}[s.role[0]];
+ $('role').className='role '+rc;$('role').textContent=s.role[1];
+ $('hint').innerHTML=`<b class="role ${rc}">${cur+1}/${SC.length}</b><div class="t"><h2>${s.h}</h2><p>${s.p}</p></div>`;
+ $('url').innerHTML='<b>https://</b>'+esc(s.url());
+ $('page').innerHTML=s.r();
+ $('prev').disabled=cur===0;$('next').textContent=cur===SC.length-1?'처음으로 ↺':'다음 단계 →';
+ drawBehind();
+}
+function drawBehind(){
+ const s=SC[cur];
+ $('behind').innerHTML=`<h2>뒤에서 일어나는 일</h2><div class="legend"><span><span class="tag r">재사용</span> 본진에 이미 있음</span><span><span class="tag n">신규</span> 이번에 만들 것</span></div><ul>${s.bh.map(b=>`<li><span class="tag ${b[0]}">${b[0]==='r'?'재사용':'신규'}</span><span>${esc(b[1])}</span></li>`).join('')}</ul>
+ <div class="ev"><h2 style="font-size:14.5px">이벤트 기록</h2><ol>${S.ev.length?S.ev.map(e=>`<li><time>${e[0]}</time><span>${esc(e[1])}</span></li>`).join(''):'<li class="empty">화면에서 버튼을 누르면 여기에 기록됩니다.</li>'}</ol></div>`;
+}
+let tt=null;
+function toast(m){const t=$('toast');t.textContent=m;t.classList.add('on');clearTimeout(tt);tt=setTimeout(()=>t.classList.remove('on'),2600)}
+function setPath(path,val){const k=path.split('.');let o=S;for(let i=0;i<k.length-1;i++)o=o[k[i]];o[k[k.length-1]]=val}
+function runProv(){
+ const n=PSTEPS().length;S.running=true;
+ const tick=()=>{
+  if(S.prov>=n){S.running=false;S.status='live';log('개통 완료 · '+host()+' 운영 시작');if(SC[cur].id==='provision')render();save();return}
+  if(S.prov===2&&S.app.mode==='own'&&!S.dns){S.running=false;log('도메인 확인 대기 · CNAME 미등록');if(SC[cur].id==='provision')render();save();return}
+  S.prov++;log('개통 '+S.prov+'/'+n+' · '+PSTEPS()[S.prov-1][0]);
+  if(SC[cur].id==='provision')render();
+  timer=setTimeout(tick,650);
+ };
+ render();timer=setTimeout(tick,500);
+}
+
+document.addEventListener('click',e=>{
+ const g=e.target.closest('[data-go]');if(g){e.preventDefault();go(g.dataset.go);return}
+ const a=e.target.closest('[data-act]');if(!a)return;
+ const act=a.dataset.act;
+ if(act==='logo')return;
+ if(a.tagName==='BUTTON'||a.tagName==='A')e.preventDefault();
+ switch(act){
+  case 'pick':S.plan=a.dataset.p;log('등급 선택 · '+PLANS[S.plan].n);go('apply');break;
+  case 'toast':toast(a.dataset.m);break;
+  case 'apply-submit':
+   if(!S.app.name.trim()||!S.app.email.trim()){toast('서비스명과 이메일을 채워 주세요.');return}
+   S.status='pending';log('INSERT b2b_applications '+S.appNo+' · product=apx · '+PLANS[S.plan].n);log('접수 메일 → '+S.app.email);go('quote');break;
+  case 'approve':S.status='approved';log('UPDATE b2b_applications status=approved');log('결제 링크 메일 → '+S.app.email);render();break;
+  case 'pay':
+   if(S.payM==='bank'){S.status='paid';log('계좌 입금 확인 · 본사 수납 처리')}else{S.status='paid';log('KCP 카드 결제 확정 · 셋업비 · 첫 달 이용료 2건')}
+   go('provision');break;
+  case 'prov':if(!S.running)runProv();break;
+  case 'dns':S.dns=true;log('DNS 확인 · CNAME '+host()+' → cname.vercel-dns.com');runProv();break;
+  case 'wz':S.wz=+a.dataset.i;render();break;
+  case 'logo-clear':S.brand.logo=null;render();break;
+  case 'save-brand':log('UPSERT tenant_branding · 대표색 '+S.brand.color+' · 운영사 '+S.brand.op);log('호스트 캐시 무효화 · 즉시 반영');toast('저장했습니다. 회원 화면에 바로 반영됩니다.');go('members');break;
+  case 'invite':{const v=($('inv')?.value||'').trim();if(!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(v)){toast('메일 주소를 확인해 주세요.');return}S.members.push([v.split('@')[0],v,'회원','초대 보냄']);log('초대 메일 → '+v+' · 가입 시 '+S.app.name+' 소속');render();save();break}
+  case 'site-login':S.sv='home';log('로그인 · 박수강 · 소속 '+S.app.name+' 일치');render();break;
+  case 'site-cross':S.sv='blocked';log('로그인 거절 · jung@saesol.co.kr 소속 불일치(403)');render();break;
+  case 'site-back':S.sv='login';render();break;
+  case 'site-item':S.si=+a.dataset.i;S.sv='item';log('물건 조회 · '+ITEMS[S.si].t);render();break;
+  case 'site-home':S.sv='home';render();break;
+  case 'stage':{const s=+a.dataset.s;S.stage=s;log(s===0?'기능 스위치 모두 끔(되돌림)':'입찰 상한 v2 · '+['','본사','파일럿','전체'][s]+' 켬');render();break}
+  case 'suspend':S.susp=true;log('새솔 경매센터 정지 · payment_overdue');render();break;
+  case 'resume':S.susp=false;log('입금 확인 · 새솔 경매센터 재개');render();break;
+  case 'restart':reset();break;
+  case 'dk-probe':{const v=($('dk-key')?.value||'').trim();if(v.length<20){toast('인증키를 붙여 넣어 주세요(목업은 20자 이상이면 통과).');return}let h=0;for(const c of v)h=(h*31+c.charCodeAt(0))>>>0;S.dk.fp=h.toString(16).padStart(6,'0').slice(-6);S.dk.probed=true;S.dk.key='';log('키 등록 · vault 저장 · 지문 '+S.dk.fp);log('묶음 점검 · molit ✓ service ✓ kapt ✓ molitRent ✕');render();break}
+  case 'dk-save':S.dk.saved=true;log('한도 저장 · 다 쓰면 → '+(S.dk.fb==='cache'?'저장된 자료만':'공용 키'));toast('저장했습니다. 지금부터 회원 실시간 조회가 업체 키로 먼저 나갑니다.');render();break;
+ }
+ save();
+});
+document.addEventListener('input',e=>{
+ const b=e.target.dataset?.bind;if(!b)return;
+ const v=e.target.type==='checkbox'?e.target.checked:e.target.value;
+ setPath(b,v);
+ if(e.target.type==='radio'||e.target.type==='checkbox'||e.target.tagName==='SELECT'){
+  if(b==='autopay'&&v)log('카드 자동결제 등록 · b2b_card_mandates');
+  if(b.startsWith('pilot.'))log('파일럿 대상 '+(v?'추가':'제외')+' · '+(b==='pilot.maru'?S.app.name:'새솔 경매센터'));
+  if(b==='join')log('가입 방식 → '+{invite:'초대만',open:'공개 가입',domain:'회사 메일 자동 승인'}[v]);
+  render();
+ }else{SC[cur].live?.()}
+ save();
+});
+document.addEventListener('change',e=>{
+ if(e.target.dataset?.act!=='logo')return;
+ const f=e.target.files?.[0];if(!f)return;
+ if(f.size>400000){toast('400KB 이하 파일만 올릴 수 있습니다.');return}
+ const r=new FileReader();r.onload=()=>{S.brand.logo=String(r.result);log('로고 업로드 · '+f.name);render();save()};r.readAsDataURL(f);
+});
+$('prev').addEventListener('click',()=>{if(cur>0)go(SC[cur-1].id)});
+$('next').addEventListener('click',()=>{cur===SC.length-1?reset():go(SC[cur+1].id)});
+$('reset').addEventListener('click',()=>reset());
+document.addEventListener('keydown',e=>{if(e.target.closest('input,select,textarea'))return;if(e.key==='ArrowRight'&&cur<SC.length-1)go(SC[cur+1].id);if(e.key==='ArrowLeft'&&cur>0)go(SC[cur-1].id)});
+window.addEventListener('hashchange',()=>{const id=location.hash.slice(1);if(id&&SC.some(s=>s.id===id)&&SC[cur].id!==id)go(id,false)});
+function reset(){stopTimer();S=fresh();go('intro');}
+function save(){window.claude?.hot?.snapshot?.(()=>{const c=JSON.parse(JSON.stringify(S));c.running=false;c.dk.key='';return {S:c,cur}})}
+function start(d){
+ if(d&&d.S){S=Object.assign(fresh(),d.S);S.running=false;cur=d.cur|0}
+ const h=location.hash.slice(1);
+ go(h&&SC.some(s=>s.id===h)?h:SC[cur].id);
+ if(S.prov>0&&S.prov<PSTEPS().length&&S.status==='paid'&&SC[cur].id==='provision'&&!(S.prov===2&&S.app.mode==='own'&&!S.dns))runProv();
+}
+window.claude?.hot?.ready?window.claude.hot.ready(start):start(window.claude?.hot?.data??{});
+}
+</script>
+</body>
+</html>
